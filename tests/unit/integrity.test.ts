@@ -44,6 +44,16 @@ describe('apparatus registry', () => {
     }
     none(bad);
   });
+
+  // The structure holds no text. A size is shown as it is, in every language, and compared between two ports:
+  // a label put there by mistake shows up untranslated and can make two ports look mismatched.
+  test('a port size is a ground-joint size such as 24/29, never a label', () => {
+    const bad: string[] = [];
+    for (const id of APPARATUS_IDS) {
+      for (const p of getApparatus(id)!.ports) if (p.size !== undefined && !/^\d+\/\d+$/.test(p.size)) bad.push(`${id}.${p.id}: size "${p.size}"`);
+    }
+    none(bad);
+  });
 });
 
 describe('glyph', () => {

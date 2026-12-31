@@ -1,18 +1,20 @@
 import { group, p } from './_def.ts';
 
-const two = (a = 'Cọc A', b = 'Cọc B') => [p('a', 'terminal', a), p('b', 'terminal', b)];
-const polar = (pos = 'Chốt dương (+)', neg = 'Chốt âm (−)') => [p('pos', 'terminal', pos), p('neg', 'terminal', neg)];
+/** Two unpolarized terminals. Their labels live in src/content/<locale>/names.ts, like every port label. */
+const two = () => [p('a', 'terminal'), p('b', 'terminal')];
+/** A positive and a negative terminal. */
+const polar = () => [p('pos', 'terminal'), p('neg', 'terminal')];
 
 export const electricity = group({
   'power-supply': {
     domains: ['physics', 'chemistry'],
     category: 'electricity',
-    ports: polar('Cực dương (+)', 'Cực âm (−)'),
+    ports: polar(),
   },
   battery: {
     domains: ['physics'],
     category: 'electricity',
-    ports: polar('Cực dương (+)', 'Cực âm (−)'),
+    ports: polar(),
   },
   ammeter: {
     domains: ['physics'],
@@ -62,7 +64,7 @@ export const electricity = group({
   coil: {
     domains: ['physics'],
     category: 'electricity',
-    ports: two('Đầu dây A', 'Đầu dây B'),
+    ports: two(),
   },
   'bar-magnet': {
     domains: ['physics'],
