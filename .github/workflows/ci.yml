@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Kiểm tra và build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - run: bun install --frozen-lockfile
+
+      # Kiểm tra kiểu, rồi test trên dữ liệu thật: cấu trúc, văn bản của mọi ngôn ngữ, HTML dựng phía máy chủ.
+      - name: Kiểm tra kiểu và test
+        run: bun run check
+
+      # vite build, rồi một tệp HTML cho mỗi trang (scripts/prerender.tsx), rồi dist/_headers với
+      # Content-Security-Policy và dist/_redirects (scripts/pages-files.ts). Cấu hình lấy từ .env.
+      - name: Build
+        run: bun run build
+
+      # Mở trang vừa build bằng Chrome của runner, dưới đúng các tiêu đề của dist/_headers: một trang không
+      # chạy được, nói gì ra console, hay bị CSP chặn thì không có gì được triển khai.
+      - name: Mở trang đã build trong trình duyệt
+        run: bun run test:browser
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Triển khai lên Cloudflare Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'apparatus-p10node' }}
+    steps:
+      # Thiếu hai secret thì job dừng ở đây, vẫn xanh, kèm một cảnh báo: bản fork hay bản clone mới chạy được
+      # CI mà không cần tài khoản Cloudflare.
+      - name: Tìm secret của Cloudflare
+        id: cloudflare
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Chưa triển khai::Chưa đặt secret CLOUDFLARE_API_TOKEN và CLOUDFLARE_ACCOUNT_ID. Xem README, mục Triển khai."
+          fi
+
+      - uses: actions/download-artifact@v8
+        if: steps.cloudflare.outputs.ready == 'true'
+        with:
+          name: site
+          path: dist
+
+      - name: Tạo project Pages nếu chưa có
+        if: steps.cloudflare.outputs.ready == 'true'
+        run: npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main || echo "Project đã có sẵn."
+
+      - name: Triển khai
+        if: steps.cloudflare.outputs.ready == 'true'
+        run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"

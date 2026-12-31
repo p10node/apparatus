@@ -1,0 +1,106 @@
+:root {
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --paper: #f4f1e8;
+  --paper-2: #ece8dc;
+  --card: #fdfcf8;
+  --ink: #17202e;
+  --ink-2: #3c4758;
+  --muted: #6a7484;
+  --line: #d8d2c2;
+  --line-2: #c4bdaa;
+  --accent: #1f4fd6;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3e9fb;
+  --warn: #b4420c;
+  --warn-soft: #fbe9dd;
+  --ok: #1d7a4f;
+  --ok-soft: #e0f1e7;
+  --grid: rgba(23, 32, 46, 0.055);
+  --shadow: 0 1px 0 rgba(23, 32, 46, 0.04), 0 8px 24px -12px rgba(23, 32, 46, 0.18);
+
+  --g-glass: rgba(84, 140, 205, 0.09);
+  --g-frost: rgba(96, 116, 148, 0.26);
+  --g-metal: #cfd4dc;
+  --g-rubber: #c06a4e;
+  --g-ceramic: #f8f5ee;
+  --g-wood: #d2ad78;
+  --g-body: #dde2e9;
+  --g-panel: #fbfaf5;
+  --g-dark: #3a4556;
+  --g-red: #d4452f;
+  --g-flame: rgba(255, 150, 46, 0.9);
+  --g-flame-core: rgba(64, 150, 255, 0.95);
+  --g-glow: rgba(255, 200, 60, 0.42);
+  --g-glow-line: #e08a00;
+  --l-water: rgba(70, 150, 245, 0.36);
+  --l-amber: rgba(222, 150, 40, 0.5);
+  --l-pink: rgba(232, 86, 150, 0.42);
+  --l-green: rgba(60, 170, 110, 0.42);
+  --l-violet: rgba(128, 90, 213, 0.42);
+  --l-brown: rgba(140, 86, 48, 0.55);
+  --l-clear: rgba(120, 160, 200, 0.16);
+}
+
+[data-theme='dark'] {
+  --paper: #0d131d;
+  --paper-2: #121a27;
+  --card: #151e2d;
+  --ink: #e4eaf3;
+  --ink-2: #b9c3d2;
+  --muted: #8591a4;
+  --line: #243044;
+  --line-2: #33415a;
+  --accent: #7ea6ff;
+  --accent-ink: #0b1220;
+  --accent-soft: #1b2942;
+  --warn: #ff9a62;
+  --warn-soft: #34231a;
+  --ok: #6fd3a0;
+  --ok-soft: #173126;
+  --grid: rgba(228, 234, 243, 0.05);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.7);
+
+  --g-glass: rgba(130, 180, 240, 0.1);
+  --g-frost: rgba(170, 190, 220, 0.26);
+  --g-metal: #56637a;
+  --g-rubber: #b86246;
+  --g-ceramic: #2a3446;
+  --g-wood: #8a6b40;
+  --g-body: #2a3549;
+  --g-panel: #1a2333;
+  --g-dark: #8d9ab0;
+  --g-red: #ff6b55;
+  --g-glow: rgba(255, 210, 90, 0.34);
+  --g-glow-line: #ffc247;
+  --l-water: rgba(90, 165, 255, 0.4);
+  --l-clear: rgba(150, 190, 230, 0.16);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+/* Trang xem thử glyph (dev) */
+.dev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 16px; }
+.dev-cell { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.dev-cell svg { width: 100%; height: 170px; display: block; }
+.dev-cell b { display: block; font: 600 11px var(--mono); margin-top: 4px; }
+.dev-cell i { display: block; font: 400 10px var(--mono); color: var(--muted); font-style: normal; }
+.dev-cell.missing { opacity: 0.45; }
+.dev-cell svg.dev-diagram { height: auto; max-height: 620px; }

@@ -1,0 +1,100 @@
+/* Lớp vẽ dùng chung cho mọi glyph. Nét không co giãn theo tỉ lệ để hình to hay nhỏ đều cùng độ đậm. */
+.g {
+  --sw: 1.7px;
+  color: var(--ink);
+  overflow: visible;
+}
+.g * {
+  vector-effect: non-scaling-stroke;
+}
+.g .gl,
+.g .ln,
+.g .th,
+.g .hair,
+.g .fr,
+.g .mt,
+.g .rb,
+.g .pc,
+.g .wd,
+.g .bd,
+.g .pn,
+.g .dk,
+.g .acl {
+  stroke: currentColor;
+  stroke-width: var(--sw);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.g .gl { fill: var(--g-glass); }
+.g .ln { fill: none; }
+.g .th { fill: none; stroke-width: calc(var(--sw) * 0.62); }
+.g .hair { fill: none; stroke-width: calc(var(--sw) * 0.5); opacity: 0.75; }
+.g .fr { fill: var(--g-frost); stroke-width: calc(var(--sw) * 0.8); }
+.g .mt { fill: var(--g-metal); }
+.g .rb { fill: var(--g-rubber); stroke-width: calc(var(--sw) * 0.8); }
+.g .pc { fill: var(--g-ceramic); }
+.g .wd { fill: var(--g-wood); }
+.g .bd { fill: var(--g-body); }
+.g .pn { fill: var(--g-panel); }
+.g .dk { fill: var(--g-dark); stroke-width: calc(var(--sw) * 0.6); }
+.g .sd { fill: currentColor; stroke: none; }
+.g .ac { fill: var(--accent); stroke: none; }
+.g .acl { fill: none; stroke: var(--accent); }
+.g .lq { stroke: none; }
+.g .men { stroke: currentColor; stroke-width: calc(var(--sw) * 0.5); opacity: 0.55; fill: none; }
+.g .t-water { fill: var(--l-water); }
+.g .t-amber { fill: var(--l-amber); }
+.g .t-pink { fill: var(--l-pink); }
+.g .t-green { fill: var(--l-green); }
+.g .t-violet { fill: var(--l-violet); }
+.g .t-brown { fill: var(--l-brown); }
+.g .t-clear { fill: var(--l-clear); }
+.g .fl1 { fill: var(--g-flame); stroke: none; }
+.g .fl2 { fill: var(--g-flame-core); stroke: none; }
+.g .glow { fill: var(--g-glow); stroke: none; }
+.g .glowl { fill: none; stroke: var(--g-glow-line); stroke-width: calc(var(--sw) * 1.4); stroke-linecap: round; }
+.g .term { stroke: currentColor; stroke-width: calc(var(--sw) * 0.8); fill: var(--g-metal); }
+.g .term-red { fill: var(--g-red); }
+.g .term-black { fill: var(--g-dark); }
+.g .red { fill: var(--g-red); }
+.g .tx {
+  font-family: var(--mono);
+  font-weight: 600;
+  fill: currentColor;
+  stroke: none;
+}
+.g .gf { fill: var(--g-glass); stroke: none; }
+/* Nét đậm hơn: thêm vào sau lớp nét, ví dụ className="ln w3". (Thuộc tính strokeWidth trên phần tử bị CSS ghi đè, nên dùng lớp.) */
+.g .w2 { stroke-width: calc(var(--sw) * 1.5); }
+.g .w3 { stroke-width: calc(var(--sw) * 2.1); }
+.g .dash { stroke-dasharray: 4 3; }
+/* Ống mềm: bề rộng có ý nghĩa hình học nên CO GIÃN theo tỉ lệ (khác các nét khác). */
+.g .hose-o,
+.g .hose {
+  vector-effect: none;
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+.g .hose-o { stroke: currentColor; stroke-width: 8; }
+.g .hose { stroke: var(--g-rubber); stroke-width: 5.4; }
+
+/* ───────── Sơ đồ lắp ghép ───────── */
+.diagram .bench line { stroke: currentColor; stroke-width: 1.6px; opacity: 0.45; vector-effect: non-scaling-stroke; }
+.diagram .part.hit, .diagram .tag { cursor: pointer; }
+.diagram .part { transition: color 0.12s; }
+.diagram .part.on { color: var(--accent); }
+.diagram .bar { vector-effect: none; fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; }
+.diagram .wire { fill: none; stroke-width: 2.1px; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .wire-black { stroke: var(--ink); }
+.diagram .wire-red { stroke: var(--g-red); }
+.diagram .wire-blue, .diagram .wire-accent { stroke: var(--accent); }
+.diagram .ray { fill: none; stroke: var(--accent); stroke-width: 1.5px; }
+.diagram .note text { font: 500 9.5px var(--sans); fill: var(--ink-2); stroke: none; }
+.diagram .note line { stroke: var(--ink-2); stroke-width: 0.9px; fill: none; }
+.diagram .note polygon { fill: var(--ink-2); stroke: none; }
+.diagram .tag circle { fill: var(--card); stroke: var(--ink); stroke-width: 1.3px; transition: fill 0.12s; }
+.diagram .tag text { font: 600 9px var(--mono); fill: var(--ink); stroke: none; }
+.diagram .tag.on circle { fill: var(--accent); stroke: var(--accent); }
+.diagram .tag.on text { fill: var(--accent-ink); }
+.diagram .diagram-error { font: 600 10px var(--mono); fill: var(--warn); stroke: none; }
