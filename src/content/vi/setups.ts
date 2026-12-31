@@ -1,6 +1,6 @@
 import type { SetupText } from '../types.ts';
 
-/** Chữ của các bộ lắp, theo id. `notes` theo đúng thứ tự diagram.notes; `links` theo chỉ số trong diagram.links. */
+/** Text of each setup, by id. `notes` follow the order of diagram.notes; `links` are keyed by index in diagram.links. */
 export const setups: Record<string, SetupText> = {
   'simple-distillation': {
     purpose: 'Tách chất lỏng khỏi chất tan không bay hơi, hoặc tách hai chất lỏng có nhiệt độ sôi cách nhau trên khoảng 25 °C.',

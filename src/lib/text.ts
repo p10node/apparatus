@@ -1,4 +1,4 @@
-/** Bỏ dấu (mọi ngôn ngữ chữ Latin, gồm cả đ của tiếng Việt) và hạ chữ thường, để tìm kiếm không phân biệt dấu. */
+/** Strips diacritics (any Latin-script language, including the Vietnamese đ) and lowercases, so that search ignores accents. */
 export function fold(s: string): string {
   return s
     .normalize('NFD')

@@ -1,4 +1,4 @@
-/* Lớp vẽ dùng chung cho mọi glyph. Nét không co giãn theo tỉ lệ để hình to hay nhỏ đều cùng độ đậm. */
+/* Drawing classes shared by every glyph. Strokes do not scale, so a drawing is equally bold large or small. */
 .g {
   --sw: 1.7px;
   color: var(--ink);
@@ -64,11 +64,11 @@
   stroke: none;
 }
 .g .gf { fill: var(--g-glass); stroke: none; }
-/* Nét đậm hơn: thêm vào sau lớp nét, ví dụ className="ln w3". (Thuộc tính strokeWidth trên phần tử bị CSS ghi đè, nên dùng lớp.) */
+/* Heavier stroke: add it after the stroke class, e.g. className="ln w3". (CSS overrides the strokeWidth attribute of an element, hence a class.) */
 .g .w2 { stroke-width: calc(var(--sw) * 1.5); }
 .g .w3 { stroke-width: calc(var(--sw) * 2.1); }
 .g .dash { stroke-dasharray: 4 3; }
-/* Ống mềm: bề rộng có ý nghĩa hình học nên CO GIÃN theo tỉ lệ (khác các nét khác). */
+/* Hoses: their width means something geometrically, so it DOES scale (unlike the other strokes). */
 .g .hose-o,
 .g .hose {
   vector-effect: none;
@@ -79,7 +79,7 @@
 .g .hose-o { stroke: currentColor; stroke-width: 8; }
 .g .hose { stroke: var(--g-rubber); stroke-width: 5.4; }
 
-/* ───────── Sơ đồ lắp ghép ───────── */
+/* ───────── Assembly diagrams ───────── */
 .diagram .bench line { stroke: currentColor; stroke-width: 1.6px; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .diagram .part.hit, .diagram .tag { cursor: pointer; }
 .diagram .part { transition: color 0.12s; }

@@ -1,16 +1,16 @@
 /**
- * Dựng sẵn HTML cho mọi trang của mọi ngôn ngữ, sau `vite build` (plugin apparatus:after-build trong vite.config.ts
- * gọi tệp này và truyền cấu hình đã phân giải qua biến môi trường).
+ * Prerenders the HTML of every page in every language, after `vite build` (the apparatus:after-build plugin in vite.config.ts
+ * runs this file and passes the resolved configuration through environment variables).
  *
- *   dist/index.html                      trang chủ tiếng Anh
- *   dist/apparatus/beaker/index.html     một dụng cụ, tiếng Anh
- *   dist/vi/apparatus/beaker/index.html  cùng dụng cụ, tiếng Việt
- *   dist/404.html                        trang không tìm thấy (đa số máy chủ tĩnh tự dùng tệp này)
- *   dist/sitemap.xml, dist/robots.txt    khi có SITE_URL
+ *   dist/index.html                      the English home page
+ *   dist/apparatus/beaker/index.html     one item of apparatus, in English
+ *   dist/vi/apparatus/beaker/index.html  the same item, in Vietnamese
+ *   dist/404.html                        the not-found page (most static hosts use this file by themselves)
+ *   dist/sitemap.xml, dist/robots.txt    when SITE_URL is set
  *
- * Mỗi trang có <title>, mô tả, lang, canonical và hreflang riêng (src/i18n/meta.ts), nội dung đã vẽ sẵn,
- * và <link rel="modulepreload"> cho phần văn bản của đúng ngôn ngữ đó. Trên trình duyệt, src/main.tsx hydrate
- * lên phần đã vẽ thay vì vẽ lại.
+ * Each page has its own <title>, description, lang, canonical and hreflang (src/i18n/meta.ts), its content already rendered,
+ * and a <link rel="modulepreload"> for the prose of that language. In the browser, src/main.tsx hydrates
+ * what is rendered instead of rendering it again.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,19 +35,19 @@ const manifestPath = join(OUT, '.vite', 'manifest.json');
 const template = readFileSync(templatePath, 'utf8');
 const ROOT = '<div id="root"></div>';
 if (!template.includes(ROOT) || !template.includes('<title>')) {
-  throw new Error(`${templatePath} không phải bản gốc của Vite (đã dựng sẵn rồi?). Chạy lại: bun run build`);
+  throw new Error(`${templatePath} is not the original template from Vite (already prerendered?). Run again: bun run build`);
 }
 const manifest: Record<string, { file: string; imports?: string[]; isEntry?: boolean }> = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
-/** Đường dẫn ứng dụng → đường dẫn trên máy chủ (thêm thư mục gốc). */
+/** App path → path on the server (adds the base path). */
 const href = (path: string) => `${BASE.replace(/\/$/, '')}${path}`;
 const abs = (path: string) => `${SITE}${href(path)}`;
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-/** Các chunk JS chứa văn bản của một ngôn ngữ (prose.ts và các chunk nó import, trừ gói chính đã có sẵn). */
+/** The JS chunks holding the prose of one language (prose.ts and the chunks it imports, except the main bundle, which is already there). */
 function proseChunks(locale: Locale): string[] {
   const key = `src/content/${locale}/prose.ts`;
-  if (!manifest[key]) throw new Error(`Không thấy ${key} trong manifest của Vite.`);
+  if (!manifest[key]) throw new Error(`${key} is not in the Vite manifest.`);
   const out = new Set<string>();
   const walk = (k: string) => {
     const e = manifest[k];
@@ -59,7 +59,7 @@ function proseChunks(locale: Locale): string[] {
   return [...out];
 }
 
-/** Các trang (đường dẫn trong một ngôn ngữ). Thêm trang mới vào App.tsx thì thêm vào đây. */
+/** The pages (paths within one language). A new page added to App.tsx is added here too. */
 const ROUTES = [
   '/',
   '/apparatus/',
@@ -93,7 +93,7 @@ function page(locale: Locale, route: string, body: string, meta: PageMeta): stri
   );
   if (!meta.found) head.push(`<meta name="robots" content="noindex" />`);
   else if (SITE) {
-    // canonical và hreflang phải là URL tuyệt đối, nên chỉ có khi biết SITE_URL.
+    // canonical and hreflang must be absolute URLs, so they exist only when SITE_URL is known.
     head.push(`<link rel="canonical" href="${abs(localePath(locale, meta.canonical))}" />`);
     for (const l of LOCALES) head.push(`<link rel="alternate" hreflang="${LOCALE_INFO[l].tag}" href="${abs(localePath(l, meta.canonical))}" />`);
     head.push(`<link rel="alternate" hreflang="x-default" href="${abs(localePath(DEFAULT_LOCALE, meta.canonical))}" />`);
@@ -112,7 +112,7 @@ function write(file: string, html: string) {
   writeFileSync(file, html);
 }
 
-// ── Dựng ───────────────────────────────────────────────────────────────
+// ── Render ─────────────────────────────────────────────────────────────
 const sitemap: string[] = [];
 let count = 0;
 let bytes = 0;
@@ -121,12 +121,12 @@ let largest = { route: '', size: 0 };
 for (const locale of LOCALES) {
   const t = makeI18n(locale, await loadProse(locale));
   const routes = ROUTES.map((r) => ({ rest: r, route: localePath(locale, r) }));
-  // Song song từng nhóm nhỏ: nhanh hơn tuần tự, không dồn bộ nhớ.
+  // In small parallel batches: faster than one by one, without piling up memory.
   for (let i = 0; i < routes.length; i += 8) {
     await Promise.all(
       routes.slice(i, i + 8).map(async ({ rest, route }) => {
         const meta = pageMeta(t, rest);
-        if (!meta.found) throw new Error(`Trang ${route} không khớp route nào trong App.tsx.`);
+        if (!meta.found) throw new Error(`Page ${route} matches no route in App.tsx.`);
         const html = page(locale, route, await render(route), meta);
         write(join(OUT, route, 'index.html'), html);
         count++;
@@ -139,7 +139,7 @@ for (const locale of LOCALES) {
   }
 }
 
-// Trang 404: không gắn data-route, để trình duyệt luôn vẽ lại theo URL thật (và đúng ngôn ngữ của URL đó).
+// The 404 page carries no data-route, so the browser always renders it from the real URL (and in the language of that URL).
 {
   const t = makeI18n(DEFAULT_LOCALE, await loadProse(DEFAULT_LOCALE));
   const missing = '/404/';
@@ -148,7 +148,7 @@ for (const locale of LOCALES) {
 }
 
 if (SITE) {
-  // Mỗi trang một mục cho mỗi ngôn ngữ, cùng bộ hreflang, theo khuyến nghị của Google cho trang đa ngôn ngữ.
+  // One entry per page per language, with the same set of hreflang links, as Google recommends for multilingual sites.
   const urls = LOCALES.flatMap((locale) =>
     sitemap.map((rest) =>
       [
@@ -163,17 +163,17 @@ if (SITE) {
     join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
   );
-  // robots.txt chỉ có tác dụng ở gốc tên miền.
+  // robots.txt only has an effect at the root of a domain.
   if (BASE === '/') write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 }
 
-// Bảng tên tệp chỉ cần cho bước này; không đưa lên máy chủ.
+// The manifest is only needed for this step; it is not deployed.
 rmSync(join(OUT, '.vite'), { recursive: true, force: true });
 
 const ms = Math.round(performance.now() - started);
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;
 console.log(
-  `prerender: ${count} trang (${LOCALES.length} ngôn ngữ × ${ROUTES.length}) + 404.html, ${kb(bytes)} HTML, ${ms} ms` +
-    (SITE ? `, sitemap ${sitemap.length * LOCALES.length} URL` : ' — SITE_URL trống: bỏ qua canonical, hreflang, sitemap') +
-    `. Lớn nhất: ${largest.route} ${kb(largest.size)}.`,
+  `prerender: ${count} pages (${LOCALES.length} languages × ${ROUTES.length}) + 404.html, ${kb(bytes)} HTML, ${ms} ms` +
+    (SITE ? `, sitemap ${sitemap.length * LOCALES.length} URL` : ': SITE_URL is empty, so no canonical, hreflang or sitemap') +
+    `. Largest: ${largest.route} ${kb(largest.size)}.`,
 );

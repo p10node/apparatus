@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Kiểm tra và build
+    name: Check and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,18 +26,18 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # Kiểm tra kiểu, rồi test trên dữ liệu thật: cấu trúc, văn bản của mọi ngôn ngữ, HTML dựng phía máy chủ.
-      - name: Kiểm tra kiểu và test
+      # Type-check, then test the real data: the structure, the text of every language, the server-rendered HTML.
+      - name: Type-check and test
         run: bun run check
 
-      # vite build, rồi một tệp HTML cho mỗi trang (scripts/prerender.tsx), rồi dist/_headers với
-      # Content-Security-Policy và dist/_redirects (scripts/pages-files.ts). Cấu hình lấy từ .env.
+      # vite build, then one HTML file per page (scripts/prerender.tsx), then dist/_headers with the
+      # Content-Security-Policy and dist/_redirects (scripts/pages-files.ts). The configuration comes from .env.
       - name: Build
         run: bun run build
 
-      # Mở trang vừa build bằng Chrome của runner, dưới đúng các tiêu đề của dist/_headers: một trang không
-      # chạy được, nói gì ra console, hay bị CSP chặn thì không có gì được triển khai.
-      - name: Mở trang đã build trong trình duyệt
+      # Opens the site just built in the runner's Chrome, under the very headers of dist/_headers: if a page does
+      # not run, says anything in the console or is blocked by the CSP, nothing is deployed.
+      - name: Open the built site in a browser
         run: bun run test:browser
 
       - uses: actions/upload-artifact@v7
@@ -48,7 +48,7 @@ jobs:
           retention-days: 14
 
   deploy:
-    name: Triển khai lên Cloudflare Pages
+    name: Deploy to Cloudflare Pages
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -57,15 +57,15 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'apparatus-p10node' }}
     steps:
-      # Thiếu hai secret thì job dừng ở đây, vẫn xanh, kèm một cảnh báo: bản fork hay bản clone mới chạy được
-      # CI mà không cần tài khoản Cloudflare.
-      - name: Tìm secret của Cloudflare
+      # Without the two secrets the job stops here, still green, with a warning: a fork or a fresh clone can run
+      # CI without a Cloudflare account.
+      - name: Look for the Cloudflare secrets
         id: cloudflare
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning title=Chưa triển khai::Chưa đặt secret CLOUDFLARE_API_TOKEN và CLOUDFLARE_ACCOUNT_ID. Xem README, mục Triển khai."
+            echo "::warning title=Not deployed::The secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set. See docs/DEPLOYMENT.md."
           fi
 
       - uses: actions/download-artifact@v8
@@ -74,10 +74,10 @@ jobs:
           name: site
           path: dist
 
-      - name: Tạo project Pages nếu chưa có
+      - name: Create the Pages project if it does not exist
         if: steps.cloudflare.outputs.ready == 'true'
-        run: npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main || echo "Project đã có sẵn."
+        run: npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main || echo "The project already exists."
 
-      - name: Triển khai
+      - name: Deploy
         if: steps.cloudflare.outputs.ready == 'true'
         run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"

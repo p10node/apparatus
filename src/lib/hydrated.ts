@@ -4,16 +4,16 @@ import { useSearchParams } from 'react-router-dom';
 const noop = () => () => {};
 
 /**
- * false khi dựng trên máy chủ và trong lần hydrate đầu tiên, true từ lần vẽ sau đó (và ngay từ đầu nếu không hydrate).
- * Dùng cho phần giao diện phụ thuộc thứ máy chủ không biết, để HTML dựng sẵn và lần hydrate khớp nhau.
+ * false during server rendering and the first hydration pass, true from the next render on (and from the start when there is no hydration).
+ * For parts of the interface that depend on what the server cannot know, so that the prerendered HTML and the hydration pass agree.
  */
 export const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 const EMPTY = new URLSearchParams();
 
 /**
- * Như useSearchParams, nhưng trả về rỗng cho tới khi hydrate xong. Trang dựng sẵn không có ?query
- * (một tệp HTML cho mỗi đường dẫn), nên bộ lọc trên URL chỉ được áp sau khi hydrate, không làm lệch HTML.
+ * Like useSearchParams, but empty until hydration is done. A prerendered page has no ?query
+ * (one HTML file per path), so URL filters are applied only after hydration and never make the HTML differ.
  */
 export function useUrlParams(): ReturnType<typeof useSearchParams> {
   const [params, setParams] = useSearchParams();

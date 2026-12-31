@@ -1,4 +1,4 @@
-/** Gia nhiệt, giá đỡ & kẹp, nhiệt kế. */
+/** Heating, supports & clamps, thermometers. */
 import type { GlyphSet } from './types.ts';
 import { Barb, Flame, Liquid, Ticks } from './kit.tsx';
 
@@ -7,7 +7,7 @@ const LAMP =
 const THERMO = 'M3.5,6 Q3.5,2 6,2 Q8.5,2 8.5,6 L8.5,157.67 A5,5 0 1 1 3.5,157.67 Z';
 
 export const bench: GlyphSet = {
-  // ───────────────────────── Gia nhiệt ─────────────────────────
+  // ───────────────────────── Heating ─────────────────────────
 
   'bunsen-burner': {
     w: 70,
@@ -176,14 +176,14 @@ export const bench: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Giá đỡ & kẹp ─────────────────────────
+  // ───────────────────────── Supports & clamps ─────────────────────────
 
   'retort-stand': {
     w: 110,
     h: 330,
     anchors: { rod: { x: 18.5, y: 0, dir: -90 }, plate: { x: 62, y: 318, dir: -90 } },
     tag: [8, 300],
-    // variant 'tall': trụ dài thêm 180 lên phía trên (cho các hệ cao như Soxhlet).
+    // variant 'tall': the rod is 180 longer at the top (for tall rigs such as a Soxhlet).
     Draw: ({ variant }) => (
       <>
         <rect className="mt" x={16} y={variant === 'tall' ? -180 : 0} width={5} height={variant === 'tall' ? 498 : 318} rx={1.5} />
@@ -323,7 +323,7 @@ export const bench: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Nhiệt kế ─────────────────────────
+  // ───────────────────────── Thermometers ─────────────────────────
 
   thermometer: {
     w: 12,

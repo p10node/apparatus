@@ -1,17 +1,17 @@
 /**
- * Bộ công cụ vẽ glyph. Mọi hình dùng chung các lớp CSS trong src/styles/glyph.css:
+ * Drawing kit for glyphs. Every drawing shares the CSS classes in src/styles/glyph.css:
  *
- *   gl  thủy tinh (nét + nền trong mờ)      ln  nét liền, không nền        th  nét mảnh
- *   hair nét rất mảnh (vạch chia)           fr  phần nhám của khớp          mt  kim loại
- *   rb  cao su                              pc  sứ                          wd  gỗ / bấc
- *   bd  vỏ thiết bị                         pn  mặt thiết bị (sáng)         dk  chi tiết tối
- *   sd  tô đặc màu mực                      ac  tô màu nhấn                 acl nét màu nhấn
- *   lq  chất lỏng (kèm t-water, t-amber...) tx  chữ trên thiết bị
+ *   gl  glass (stroke + faint fill)          ln  solid stroke, no fill      th  thin stroke
+ *   hair very thin stroke (graduations)      fr  ground part of a joint     mt  metal
+ *   rb  rubber                               pc  porcelain                  wd  wood / cork
+ *   bd  equipment casing                     pn  equipment face (light)     dk  dark detail
+ *   sd  solid fill, ink colour               ac  accent fill                acl accent stroke
+ *   lq  liquid (with t-water, t-amber…)      tx  lettering on equipment
  *
- * Quy ước kích thước (để các glyph lắp khít nhau):
- *   - khớp nhám 24/29: ổ rộng 20 cao 14, côn 15→12 dài 14, cổ ống rộng 16
- *   - khớp nhám 14/23: ổ rộng 14 cao 11, côn 9.5→7.5 dài 11, cổ ống rộng 10
- *   - ống thủy tinh dẫn khí rộng 6; đầu khấc lồng ống mềm rộng 5 dài 12
+ * Size conventions (so that glyphs fit each other exactly):
+ *   - 24/29 ground joint: socket 20 wide, 14 high; cone 15→12, 14 long; tube neck 16 wide
+ *   - 14/23 ground joint: socket 14 wide, 11 high; cone 9.5→7.5, 11 long; tube neck 10 wide
+ *   - glass gas tube 6 wide; hose barb 5 wide, 12 long
  */
 import { useId } from 'react';
 import type { ReactNode } from 'react';
@@ -20,10 +20,10 @@ import type { GlyphProps } from '../data/types.ts';
 export type P = [number, number];
 
 export const rad = (d: number) => (d * Math.PI) / 180;
-/** Làm tròn 2 chữ số để path gọn. */
+/** Rounds to 2 decimals, to keep paths short. */
 export const f = (n: number) => +n.toFixed(2);
 
-/** Điểm cách gốc `o` một đoạn `t` theo hướng `deg`, lệch ngang `n` (n > 0 là bên phải khi nhìn theo hướng đi). */
+/** The point at distance `t` from origin `o` in direction `deg`, offset sideways by `n` (n > 0 is to the right when facing that way). */
 export const along = (o: P, deg: number, t: number, n = 0): P => [
   o[0] + t * Math.cos(rad(deg)) - n * Math.sin(rad(deg)),
   o[1] + t * Math.sin(rad(deg)) + n * Math.cos(rad(deg)),
@@ -40,7 +40,7 @@ export const JOINT = {
 } as const;
 export type JointSize = keyof typeof JOINT;
 
-/** Khớp âm: tâm miệng tại (x, y), thân ổ chạy theo hướng `deg` (mặc định 90 = xuống). */
+/** Socket: mouth centred at (x, y), the socket body runs in direction `deg` (default 90 = down). */
 export function Socket({ x, y, size = 24, deg = 90 }: { x: number; y: number; size?: JointSize; deg?: number }) {
   const j = JOINT[size];
   return (
@@ -51,7 +51,7 @@ export function Socket({ x, y, size = 24, deg = 90 }: { x: number; y: number; si
   );
 }
 
-/** Khớp dương: tâm vai côn tại (x, y), côn thuôn dần theo hướng `deg` (mặc định 90 = xuống). */
+/** Cone: shoulder centred at (x, y), tapering in direction `deg` (default 90 = down). */
 export function Cone({ x, y, size = 24, deg = 90 }: { x: number; y: number; size?: JointSize; deg?: number }) {
   const j = JOINT[size];
   return (
@@ -64,7 +64,7 @@ export function Cone({ x, y, size = 24, deg = 90 }: { x: number; y: number; size
   );
 }
 
-/** Đầu khấc lồng ống mềm: mọc từ (x, y) theo hướng `deg`, dài `len`. Anchor nên đặt ở đầu mút. */
+/** Hose barb: grows from (x, y) in direction `deg`, `len` long. Put the anchor at its tip. */
 export function Barb({ x, y, deg, len = 12 }: { x: number; y: number; deg: number; len?: number }) {
   return (
     <g transform={`translate(${f(x)} ${f(y)}) rotate(${deg})`}>
@@ -76,8 +76,8 @@ export function Barb({ x, y, deg, len = 12 }: { x: number; y: number; deg: numbe
 }
 
 /**
- * Chất lỏng trong bình: tô phần bên trong đường bao `d` từ đáy `y1` lên tới mức `level` (0..1) của khoảng [y0, y1].
- * Vẽ TRƯỚC đường bao để nét thủy tinh nằm trên.
+ * Liquid in a vessel: fills the inside of outline `d` from the bottom `y1` up to `level` (0..1) of the span [y0, y1].
+ * Draw it BEFORE the outline, so that the glass stroke lies on top.
  */
 export function Liquid({
   d,
@@ -91,13 +91,13 @@ export function Liquid({
   y0: number;
   y1: number;
   level?: number;
-  /** Mức bắt đầu (0..1) — dùng khi vẽ lớp chất lỏng nằm trên một lớp khác. */
+  /** Starting level (0..1): for drawing one layer of liquid on top of another. */
   base?: number;
   tone?: GlyphProps['tone'];
 }) {
   const id = 'c' + useId().replace(/[^a-zA-Z0-9]/g, '');
   if (!level || level <= base) return null;
-  // Chất lỏng dâng từ y1 về phía y0 (y0 > y1 nghĩa là bình úp ngược).
+  // The liquid rises from y1 towards y0 (y0 > y1 means the vessel is upside down).
   const at = (t: number) => y1 - (y1 - y0) * Math.max(0, Math.min(1, t));
   const edge = at(level);
   const from = at(base);
@@ -123,7 +123,7 @@ export function Liquid({
   );
 }
 
-/** Vạch chia dọc: n vạch từ y0 đến y1 tại hoành độ x, dài `len` (âm thì vẽ sang trái); mỗi `major` vạch có một vạch dài. */
+/** Vertical graduations: n marks from y0 to y1 at abscissa x, `len` long (negative draws to the left); every `major`-th mark is long. */
 export function Ticks({
   x,
   y0,
@@ -148,7 +148,7 @@ export function Ticks({
   return <>{out}</>;
 }
 
-/** Vạch chia ngang (cho thước, ray): n vạch từ x0 đến x1 tại tung độ y. */
+/** Horizontal graduations (rulers, rails): n marks from x0 to x1 at ordinate y. */
 export function TicksH({
   y,
   x0,
@@ -173,7 +173,7 @@ export function TicksH({
   return <>{out}</>;
 }
 
-/** Ngọn lửa: chân lửa tại (x, y), cao `h`, ngọn hướng lên. */
+/** Flame: its foot at (x, y), `h` high, pointing up. */
 export function Flame({ x, y, h = 30, w = 14 }: { x: number; y: number; h?: number; w?: number }) {
   const a = w / 2;
   return (
@@ -190,7 +190,7 @@ export function Flame({ x, y, h = 30, w = 14 }: { x: number; y: number; h?: numb
   );
 }
 
-/** Cọc đấu điện (ổ 4 mm). tone: 'red' (dương), 'black' (âm), 'plain'. Anchor đặt tại tâm. */
+/** Electrical terminal (4 mm socket). tone: 'red' (positive), 'black' (negative), 'plain'. The anchor goes at its centre. */
 export function Term({ x, y, tone = 'plain' }: { x: number; y: number; tone?: 'red' | 'black' | 'plain' }) {
   return (
     <g>
@@ -200,7 +200,7 @@ export function Term({ x, y, tone = 'plain' }: { x: number; y: number; tone?: 'r
   );
 }
 
-/** Khóa (van) thủy tinh: thân khóa nằm ngang qua ống tại (x, y); `w` là bề rộng ống. */
+/** Glass stopcock: its body lies across the tube at (x, y); `w` is the width of the tube. */
 export function Stopcock({ x, y, w = 8, side = 1 }: { x: number; y: number; w?: number; side?: 1 | -1 }) {
   return (
     <g>
@@ -218,19 +218,19 @@ export function Stopcock({ x, y, w = 8, side = 1 }: { x: number; y: number; w?: 
   );
 }
 
-/** Đường bao bình cầu: cổ rộng 2·half từ y = top xuống, bầu tròn tâm (cx, cy) bán kính r. Hở ở miệng. */
+/** Outline of a round flask: a neck 2·half wide from y = top down, a round bulb centred at (cx, cy) with radius r. Open at the mouth. */
 export function roundFlask(cx: number, cy: number, r: number, half: number, top: number): string {
   const dy = Math.sqrt(r * r - half * half);
   const yj = f(cy - dy);
   return `M${cx - half},${top} L${cx - half},${yj} A${r},${r} 0 1 0 ${cx + half},${yj} L${cx + half},${top}`;
 }
 
-/** Vành miệng loe nhẹ của cổ trơn: tâm (x, y), cổ rộng 2·half. */
+/** Slightly flared rim of a plain neck: centre (x, y), neck 2·half wide. */
 export function Rim({ x, y, half }: { x: number; y: number; half: number }) {
   return <path className="ln w2" d={`M${x - half - 2.5},${y} L${x + half + 2.5},${y}`} />;
 }
 
-/** Nhãn chữ trên thiết bị. */
+/** A text label on equipment. */
 export function Txt({
   x,
   y,

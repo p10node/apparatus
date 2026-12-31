@@ -3,17 +3,17 @@ import { getGlyph } from '../glyphs/index.ts';
 
 interface Props {
   id: string;
-  /** Lề quanh hình, tính theo đơn vị glyph. */
+  /** Margin around the drawing, in glyph units. */
   pad?: number;
   props?: GlyphProps;
   className?: string;
-  /** Đánh dấu các anchor (dùng ở trang dev và trang chi tiết). */
+  /** Mark the anchors (used on the dev page and the detail page). */
   showAnchors?: boolean | string[];
   activeAnchor?: string | null;
   title?: string;
 }
 
-/** Vẽ một glyph đứng riêng, tự co vừa khung chứa. */
+/** Draws one glyph on its own, scaled to fit its container. */
 export function GlyphView({ id, pad = 8, props, className, showAnchors, activeAnchor, title }: Props) {
   const g = getGlyph(id);
   if (!g) {

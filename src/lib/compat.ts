@@ -6,13 +6,13 @@ import { listConnections } from '../engine/validate.ts';
 
 export interface Pairing {
   family: FamilyId;
-  /** Cổng trên dụng cụ thứ nhất. */
+  /** The port on the first item. */
   a: Port;
-  /** Cổng trên dụng cụ thứ hai. */
+  /** The port on the second item. */
   b: Port;
-  /** Dụng cụ trung gian (ống mềm, dây nối, kẹp...). */
+  /** The intermediate apparatus (hose, connecting wire, clamp…). */
   via?: string;
-  /** Cùng loại khớp nhưng khác cỡ: cần khớp chuyển. */
+  /** The same kind of joint but a different size: a reducing adapter is needed. */
   sizeMismatch?: boolean;
 }
 
@@ -21,7 +21,7 @@ function pairPorts(a: Port, b: Port): Pairing | null {
   return m ? { family: m.family, a, b, via: m.via, sizeMismatch: m.sizeMismatch } : null;
 }
 
-/** Mọi cách ghép giữa hai dụng cụ, suy ra từ loại cổng. */
+/** Every way two items of apparatus can be joined, derived from their port kinds. */
 export function pairings(aId: string, bId: string): Pairing[] {
   const A = getApparatus(aId);
   const B = getApparatus(bId);
@@ -33,7 +33,7 @@ export function pairings(aId: string, bId: string): Pairing[] {
       if (p) out.push(p);
     }
   }
-  // Ghép trực tiếp đúng cỡ trước, rồi tới ghép qua trung gian, cuối cùng là khác cỡ.
+  // Direct mates of the right size first, then those through an intermediate item, and last those of different sizes.
   const rank = (p: Pairing) => (p.sizeMismatch ? 2 : p.via ? 1 : 0);
   return out.sort((x, y) => rank(x) - rank(y));
 }
@@ -45,7 +45,7 @@ export interface Partner {
   via?: string;
 }
 
-/** Những dụng cụ khác có cổng ghép được với cổng này (đúng cỡ khớp). Mỗi dụng cụ chỉ lấy một cổng. */
+/** Other apparatus with a port that mates with this one (same joint size). One port per item. */
 export function partnersOf(selfId: string, port: Port): Partner[] {
   const out: Partner[] = [];
   for (const id of APPARATUS_IDS) {
@@ -63,7 +63,7 @@ export function partnersOf(selfId: string, port: Port): Partner[] {
   return out;
 }
 
-/** Các bộ lắp có dùng một dụng cụ (kể cả dụng cụ trung gian của mối nối mềm). */
+/** The setups that use an item of apparatus (including the intermediate apparatus of flexible links). */
 export function setupsUsing(apparatusId: string) {
   return SETUPS.filter(
     (s) =>
@@ -72,12 +72,12 @@ export function setupsUsing(apparatusId: string) {
   );
 }
 
-/** Các bộ lắp có ít nhất một mối nối thuộc kiểu này. */
+/** The setups with at least one connection of this type. */
 export function setupsWithFamily(family: FamilyId) {
   return SETUPS.filter((s) => listConnections(s.diagram).some((c) => c.family === family));
 }
 
-/** Các dụng cụ có ít nhất một cổng thuộc kiểu nối này. */
+/** The apparatus with at least one port of this connection type. */
 export function apparatusInFamily(family: FamilyId): string[] {
   const kinds = kindsOf(family);
   return APPARATUS_IDS.filter((id) => getApparatus(id)!.ports.some((p) => kinds.includes(p.kind)));

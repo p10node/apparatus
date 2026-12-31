@@ -27,7 +27,7 @@ export function Catalog() {
     setParams(next, { replace: true });
   };
 
-  // Lọc theo từ khóa và lĩnh vực trước; số đếm theo nhóm tính trên tập này.
+  // Filter by search term and domain first; the counts per category are taken over that set.
   const pool = useMemo(() => {
     const base: string[] = q.trim() ? search(t, q, { types: ['apparatus'], limit: 500 }).map((h) => h.id) : [...APPARATUS_IDS];
     return domain ? base.filter((id) => getApparatus(id)!.domains.includes(domain)) : base;

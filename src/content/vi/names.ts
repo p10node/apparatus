@@ -1,6 +1,6 @@
 import type { Names } from '../types.ts';
 
-/** Tên dụng cụ, tên gọi khác, nhãn cổng, tên bộ lắp và kiểu nối. */
+/** Names of apparatus, aliases, port labels, names of setups and connection types. */
 export const names: Names = {
   apparatus: {
     beaker: {

@@ -13,13 +13,13 @@ export interface ConnectionRow {
   family: FamilyId;
   a: ConnectionEnd;
   b: ConnectionEnd;
-  /** Dụng cụ trung gian (ống mềm, dây, kẹp...) nếu là mối nối mềm. */
+  /** The intermediate apparatus (hose, wire, clamp…), when the connection is a flexible link. */
   via?: string;
   linkKind?: SetupLink['kind'];
   note?: string;
 }
 
-/** Cổng mà một đầu mối nối đại diện (đầu tự do chỉ có nếu khai `port`). */
+/** The port that one end of a link stands for (a free end has one only if it declares `port`). */
 const refOf = (end: SetupLink['from']): string | undefined => (typeof end === 'string' ? end : end.port);
 
 const split = (ref: string): [string, string] => {
@@ -34,7 +34,7 @@ function endOf(diagram: Diagram, key: string, portId: string): ConnectionEnd | n
   return port ? { key, apparatus: part.apparatus, port } : null;
 }
 
-/** Danh sách mối nối có ý nghĩa (cả hai đầu đều là cổng đã khai trong registry). */
+/** The connections that mean something (both ends are ports declared in the registry). */
 export function listConnections(diagram: Diagram): ConnectionRow[] {
   const rows: ConnectionRow[] = [];
   for (const part of diagram.parts) {
@@ -62,7 +62,7 @@ export function listConnections(diagram: Diagram): ConnectionRow[] {
   return rows;
 }
 
-/** Dụng cụ dùng trong sơ đồ: bộ phận + dụng cụ trung gian của các mối nối mềm, kèm số lượng. */
+/** The apparatus used in a diagram: the parts plus the intermediate apparatus of the flexible links, with counts. */
 export function listApparatus(diagram: Diagram): { id: string; count: number; viaLink: boolean }[] {
   const counts = new Map<string, { count: number; viaLink: boolean }>();
   const add = (id: string, viaLink: boolean) => {
@@ -78,33 +78,33 @@ export function listApparatus(diagram: Diagram): { id: string; count: number; vi
   return [...counts].map(([id, v]) => ({ id, ...v }));
 }
 
-/** Kiểm tra một sơ đồ: trả về danh sách lỗi (rỗng nếu hợp lệ). */
+/** Checks a diagram: returns the list of errors (empty when it is valid). */
 export function validateDiagram(diagram: Diagram): string[] {
   const errors: string[] = [];
   for (const part of diagram.parts) {
-    if (!getApparatus(part.apparatus)) errors.push(`${part.key}: dụng cụ "${part.apparatus}" không có trong registry`);
-    if (!part.attach && !part.at) errors.push(`${part.key}: thiếu cả "at" lẫn "attach"`);
+    if (!getApparatus(part.apparatus)) errors.push(`${part.key}: apparatus "${part.apparatus}" is not in the registry`);
+    if (!part.attach && !part.at) errors.push(`${part.key}: neither "at" nor "attach"`);
     if (!part.attach) continue;
     const [tk, tp] = split(part.attach.to);
     const target = diagram.parts.find((p) => p.key === tk);
-    if (!target) continue; // assemble() đã báo
+    if (!target) continue; // already reported by assemble()
     const pa = getPort(part.apparatus, part.attach.port);
     const pb = getPort(target.apparatus, tp);
-    // Một đầu là anchor phụ (không phải cổng) thì chỉ là định vị, không kiểm tra ghép.
+    // An end that is an auxiliary anchor (not a port) only positions the part: no mating check.
     if (!pa || !pb) continue;
     if (!familyOf(pa.kind, pb.kind)) {
-      errors.push(`${part.key}.${pa.id} (${pa.kind}) không ghép được với ${tk}.${pb.id} (${pb.kind})`);
+      errors.push(`${part.key}.${pa.id} (${pa.kind}) does not mate with ${tk}.${pb.id} (${pb.kind})`);
     }
     if (!fitOk(pa, pb)) {
-      errors.push(`${part.key}.${pa.id} (lớp ${pa.fit}) không dùng chung với ${tk}.${pb.id} (lớp ${pb.fit})`);
+      errors.push(`${part.key}.${pa.id} (fit ${pa.fit}) cannot be used with ${tk}.${pb.id} (fit ${pb.fit})`);
     }
     if (pa.size && pb.size && pa.size !== pb.size) {
-      errors.push(`${part.key}.${pa.id} cỡ ${pa.size} khác cỡ ${tk}.${pb.id} ${pb.size} — cần khớp chuyển cỡ`);
+      errors.push(`${part.key}.${pa.id} size ${pa.size} differs from ${tk}.${pb.id} ${pb.size}: a reducing adapter is needed`);
     }
   }
   (diagram.links ?? []).forEach((link, i) => {
     const rule = LINK_RULES[link.kind];
-    if (link.apparatus && !getApparatus(link.apparatus)) errors.push(`link #${i + 1}: dụng cụ "${link.apparatus}" không có`);
+    if (link.apparatus && !getApparatus(link.apparatus)) errors.push(`link #${i + 1}: apparatus "${link.apparatus}" does not exist`);
     if (link.kind === 'ray') return;
     const check = (end: SetupLink['from'], allowed: string[], side: string): Port | null => {
       const ref = refOf(end);
@@ -112,24 +112,24 @@ export function validateDiagram(diagram: Diagram): string[] {
       const [k, pid] = split(ref);
       const part = diagram.parts.find((p) => p.key === k);
       if (!part) {
-        // Đầu dạng chuỗi đã được assemble() báo; đầu tự do có `port` thì phải tự kiểm tra ở đây.
-        if (typeof end !== 'string') errors.push(`link #${i + 1}: "${ref}" trỏ tới bộ phận không có trong sơ đồ`);
+        // A string end was already reported by assemble(); a free end with `port` has to be checked here.
+        if (typeof end !== 'string') errors.push(`link #${i + 1}: "${ref}" points to a part that is not in the diagram`);
         return null;
       }
       const port = getPort(part.apparatus, pid);
       if (!port) {
-        if (typeof end !== 'string') errors.push(`link #${i + 1}: "${ref}" không phải là cổng của ${part.apparatus}`);
-        return null; // anchor phụ
+        if (typeof end !== 'string') errors.push(`link #${i + 1}: "${ref}" is not a port of ${part.apparatus}`);
+        return null; // auxiliary anchor
       }
       if (!allowed.includes(port.kind)) {
-        errors.push(`link #${i + 1} (${link.kind}) đầu ${side} ${ref} là "${port.kind}", cần một trong: ${allowed.join(', ')}`);
+        errors.push(`link #${i + 1} (${link.kind}): the ${side} end ${ref} is "${port.kind}", expected one of: ${allowed.join(', ')}`);
       }
       return port;
     };
     const from = check(link.from, rule.from, 'from');
     const to = check(link.to, rule.to, 'to');
     if (from && to && !fitOk(from, to)) {
-      errors.push(`link #${i + 1} (${link.kind}): ${refOf(link.from)} (lớp ${from.fit}) không dùng chung với ${refOf(link.to)} (lớp ${to.fit})`);
+      errors.push(`link #${i + 1} (${link.kind}): ${refOf(link.from)} (fit ${from.fit}) cannot be used with ${refOf(link.to)} (fit ${to.fit})`);
     }
   });
   errors.push(...assemble(diagram).errors);

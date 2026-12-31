@@ -9,8 +9,8 @@ import { families } from './families.ts';
 import { safety } from './safety.ts';
 
 /**
- * Toàn bộ phần văn bản nạp theo ngôn ngữ. Tệp này là điểm vào của một chunk riêng (import động ở src/content/index.ts).
- * Bốn tệp dụng cụ gộp lại phải đủ mọi id: tests/unit/i18n.test.ts kiểm tra điều đó.
+ * All the prose loaded per language. This file is the entry of a separate chunk (dynamic import in src/content/index.ts).
+ * The four apparatus files together must cover every id: tests/unit/i18n.test.ts checks that.
  */
 export const prose: Prose = {
   apparatus: { ...containers, ...separation, ...general, ...physics } as Record<ApparatusId, ApparatusText>,

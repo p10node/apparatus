@@ -13,7 +13,7 @@ import { mechanics } from './mechanics.ts';
 import { optics } from './optics.ts';
 import { thermal, biology, equipment, safety } from './misc.ts';
 
-/** Toàn bộ dụng cụ. Thứ tự ở đây là thứ tự hiển thị trong danh mục. */
+/** Every item of apparatus. The order here is the display order in the catalog. */
 export const APPARATUS = {
   ...glassware,
   ...volumetric,

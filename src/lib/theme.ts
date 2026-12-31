@@ -4,9 +4,9 @@ import { THEME_KEY } from '../boot.ts';
 export type Theme = 'light' | 'dark';
 
 /**
- * Nguồn sự thật là thuộc tính data-theme trên <html>, do script khởi động (src/boot.ts) đặt trước khi trang vẽ.
- * Khi dựng sẵn trên máy chủ không biết giao diện của người xem, nên phía máy chủ coi là 'light';
- * useSyncExternalStore tự vẽ lại nút chuyển sau khi hydrate nếu thực tế là 'dark', không lệch HTML.
+ * The source of truth is the data-theme attribute on <html>, set by the boot script (src/boot.ts) before the page paints.
+ * Prerendering cannot know the reader's theme, so the server side assumes 'light';
+ * useSyncExternalStore redraws the toggle after hydration if it is really 'dark', without an HTML mismatch.
  */
 const EVENT = 'apparatus:theme';
 const read = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -24,7 +24,7 @@ export function useTheme(): [Theme, () => void] {
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
-      // Chế độ riêng tư: chỉ mất việc ghi nhớ.
+      // Private browsing: only the remembering is lost.
     }
     window.dispatchEvent(new Event(EVENT));
   }, []);

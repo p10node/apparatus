@@ -1,10 +1,10 @@
-/** Vật lí: điện, cơ học, quang học. */
+/** Physics: electricity, mechanics, optics. */
 import type { ReactNode } from 'react';
 import type { Glyph, GlyphSet } from './types.ts';
 import { TicksH, Term, Txt, along, f, line } from './kit.tsx';
 import type { P } from './kit.tsx';
 
-// ───────────────────────── Điện kế / ampe kế / vôn kế ─────────────────────────
+// ───────────────────────── Galvanometer / ammeter / voltmeter ─────────────────────────
 
 function meter(letter: string, needle: number, zeroCentre = false): Glyph {
   const c: P = [42, 54];
@@ -47,8 +47,8 @@ function stripAnchors(g: Glyph, keep: string[]): Glyph {
   return { ...g, anchors };
 }
 
-// ───────────────────────── Quang: phần dùng chung cho vật đứng trên giá trượt ─────────────────────────
-// Tâm quang học cách chân giá đúng 90 đơn vị: chân ở y = 126, tâm ở y = 36.
+// ───────────────────────── Optics: shared by everything that stands on a rider ─────────────────────────
+// The optical centre is exactly 90 units above the foot of the holder: foot at y = 126, centre at y = 36.
 const RIDER_Y = 126;
 const CENTRE_Y = 36;
 
@@ -67,7 +67,7 @@ const RIDER = { x: 30, y: RIDER_Y, dir: 90 };
 const CENTRE = { x: 30, y: CENTRE_Y, dir: 0 };
 
 export const physics: GlyphSet = {
-  // ═════════════════════════ ĐIỆN ═════════════════════════
+  // ═════════════════════════ ELECTRICITY ═════════════════════════
 
   'power-supply': {
     w: 120,
@@ -109,7 +109,7 @@ export const physics: GlyphSet = {
       <>
         <rect className="bd" x={2} y={4} width={100} height={56} rx={5} />
         <rect className="pn" x={9} y={10} width={86} height={30} rx={3} />
-        {/* hai pin */}
+        {/* two cells */}
         <rect className="mt" x={14} y={14} width={34} height={22} rx={2} />
         <rect className="red" x={14} y={14} width={8} height={22} rx={2} />
         <rect className="mt" x={52} y={14} width={34} height={22} rx={2} />
@@ -447,7 +447,7 @@ export const physics: GlyphSet = {
     ),
   },
 
-  // ═════════════════════════ CƠ HỌC ═════════════════════════
+  // ═════════════════════════ MECHANICS ═════════════════════════
 
   'pendulum-bob': {
     w: 30,
@@ -619,7 +619,7 @@ export const physics: GlyphSet = {
     ),
   },
 
-  // ═════════════════════════ QUANG ═════════════════════════
+  // ═════════════════════════ OPTICS ═════════════════════════
 
   'optical-bench': {
     w: 520,

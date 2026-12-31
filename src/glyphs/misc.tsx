@@ -1,11 +1,11 @@
-/** Dụng cụ cầm tay, đo lường, sinh học, thiết bị lớn và an toàn. */
+/** Hand tools, measurement, biology, large equipment and safety. */
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import type { GlyphSet } from './types.ts';
 import { Barb, Liquid, Ticks, TicksH, Txt, along, f, poly, roundFlask } from './kit.tsx';
 import type { P } from './kit.tsx';
 
-/** Tô phần giao giữa một đường bao (có thể kèm phép biến hình) và các phần tử con, tọa độ con là tọa độ thế giới. */
+/** Fills the intersection of an outline (optionally transformed) with its children; the children are in world coordinates. */
 function Clip({ d, tf, children }: { d: string; tf?: string; children: ReactNode }) {
   const id = 'k' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
@@ -23,7 +23,7 @@ const HYDRO =
   'M5.5,2 L5.5,98 Q5.5,104 2,110 L2,140 Q2,148 5,152 L5,160 Q5,168 8,168 Q11,168 11,160 L11,152 Q14,148 14,140 L14,110 Q10.5,104 10.5,98 L10.5,2 Z';
 const CALIN = 'M16,26 L16,92 Q16,100 24,100 L76,100 Q84,100 84,92 L84,26';
 
-/** Vạch chia theo bán kính (mặt đồng hồ). */
+/** Radial graduations (a dial face). */
 function Radial({ cx, cy, r0, r1, n }: { cx: number; cy: number; r0: number; r1: number; n: number }) {
   const out: ReactNode[] = [];
   for (let i = 0; i < n; i++) {
@@ -35,7 +35,7 @@ function Radial({ cx, cy, r0, r1, n }: { cx: number; cy: number; r0: number; r1:
   return <>{out}</>;
 }
 
-/** Một chiếc găng tay (ngón hướng lên, ngón cái bên phải), hệ tọa độ cục bộ rộng ~62. */
+/** One glove (fingers up, thumb on the right), in a local frame about 62 wide. */
 function Glove() {
   return (
     <>
@@ -50,7 +50,7 @@ function Glove() {
   );
 }
 
-/** Một nửa kéo: lưỡi từ ngọn `tip` qua trục `p`, vòng cầm phía bên kia. */
+/** One half of a pair of scissors: the blade from tip `tip` through pivot `p`, the finger loop on the far side. */
 function ScissorHalf({ tip, p }: { tip: P; p: P }) {
   const deg = (Math.atan2(tip[1] - p[1], tip[0] - p[0]) * 180) / Math.PI;
   const ring = along(p, deg, -36);
@@ -66,7 +66,7 @@ function ScissorHalf({ tip, p }: { tip: P; p: P }) {
 }
 
 export const misc: GlyphSet = {
-  // ───────────────────────── Dụng cụ cầm tay ─────────────────────────
+  // ───────────────────────── Hand tools ─────────────────────────
 
   'glass-rod': {
     w: 150,
@@ -151,7 +151,7 @@ export const misc: GlyphSet = {
     },
   },
 
-  // ───────────────────────── Đo lường ─────────────────────────
+  // ───────────────────────── Measurement ─────────────────────────
 
   balance: {
     w: 120,
@@ -360,7 +360,7 @@ export const misc: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Nhiệt & âm ─────────────────────────
+  // ───────────────────────── Heat & sound ─────────────────────────
 
   calorimeter: {
     w: 100,
@@ -401,7 +401,7 @@ export const misc: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Sinh học ─────────────────────────
+  // ───────────────────────── Biology ─────────────────────────
 
   microscope: {
     w: 140,
@@ -442,7 +442,7 @@ export const misc: GlyphSet = {
     anchors: { slide: { x: 60, y: 36, dir: 90 } },
     Draw: ({ variant }) =>
       variant === 'edge' ? (
-        // Nhìn ngang: lam kính mỏng, lamen và mẫu ở giữa (dùng khi đặt lên bàn soi).
+        // Side view: a thin slide with the cover slip and the specimen in the middle (used when it lies on the stage).
         <>
           <rect className="gl" x={30} y={32.5} width={60} height={3.5} rx={0.8} />
           <rect className="ac" x={54} y={31} width={12} height={1.6} />
@@ -511,7 +511,7 @@ export const misc: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Thiết bị ─────────────────────────
+  // ───────────────────────── Equipment ─────────────────────────
 
   'rotary-evaporator': {
     w: 220,
@@ -601,7 +601,7 @@ export const misc: GlyphSet = {
     },
   },
 
-  // ───────────────────────── An toàn ─────────────────────────
+  // ───────────────────────── Safety ─────────────────────────
 
   'safety-goggles': {
     w: 130,
@@ -615,7 +615,7 @@ export const misc: GlyphSet = {
           className="bd"
           d="M7,14 Q7,6 17,6 L113,6 Q123,6 123,14 L123,34 Q123,48 109,48 L84,48 Q70,48 65,38 Q60,48 46,48 L21,48 Q7,48 7,34 Z"
         />
-        {/* Mắt kính trong suốt: lót nền sáng rồi mới phủ lớp thủy tinh. */}
+        {/* Clear lenses: a light backing first, then the glass layer on top. */}
         <path className="pn" d="M14,13 L58,13 L58,32 Q58,41 46,41 L24,41 Q14,41 14,32 Z" />
         <path className="pn" d="M72,13 L116,13 L116,32 Q116,41 106,41 L84,41 Q72,41 72,32 Z" />
         <path className="gl" d="M14,13 L58,13 L58,32 Q58,41 46,41 L24,41 Q14,41 14,32 Z" />

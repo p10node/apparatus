@@ -2,10 +2,10 @@ import type { GlyphProps } from '../data/types.ts';
 import { getGlyph } from '../glyphs/index.ts';
 import { GlyphView } from './GlyphView.tsx';
 
-/** Trạng thái mặc định cho hình thu nhỏ: có chất lỏng, đang bật. */
+/** Default state for thumbnails: liquid in, switched on. */
 export const SHOWCASE: GlyphProps = { level: 0.42, on: true };
 
-/** Hình thu nhỏ của một dụng cụ. Dụng cụ rất dài và mảnh được đặt chéo để dùng hết khung. */
+/** Thumbnail of an item of apparatus. Very long, thin items are laid diagonally to use the whole box. */
 export function Thumb({ id, props = SHOWCASE, className }: { id: string; props?: GlyphProps; className?: string }) {
   const g = getGlyph(id);
   const ratio = g ? g.h / g.w : 1;

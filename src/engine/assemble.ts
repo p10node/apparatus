@@ -1,12 +1,12 @@
 /**
- * Bộ máy lắp ghép.
+ * The assembly engine.
  *
- * Đầu vào là một Diagram khai báo "bộ phận nào, cổng nào nối với cổng nào".
- * Đầu ra là vị trí + góc quay của từng bộ phận và đường vẽ của từng mối nối mềm.
+ * Input: a Diagram that declares "which part, which port connects to which port".
+ * Output: the position and rotation of every part, and the path of every flexible link.
  *
- * Quy tắc duy nhất của nối cứng (attach): hai anchor trùng vị trí và hai hướng đối nhau.
- * Từ đó suy ra phép quay và tịnh tiến, nên thêm một bộ lắp mới chỉ cần khai báo quan hệ,
- * không cần tính tọa độ bằng tay.
+ * The one rule of a rigid attachment (attach): the two anchors coincide and face each other.
+ * The rotation and the translation follow from it, so a new setup only declares relations;
+ * no coordinates are worked out by hand.
  */
 import type { Diagram, LinkEnd, SetupLink, SetupPart } from '../data/types.ts';
 import { getGlyph } from '../glyphs/index.ts';
@@ -24,16 +24,16 @@ export interface WorldAnchor {
 export interface Placed {
   part: SetupPart;
   glyph: Glyph;
-  /** Số thứ tự trong chú giải (0 nếu silent). */
+  /** Number in the legend (0 if silent). */
   index: number;
   rot: number;
   flip: boolean;
   tx: number;
   ty: number;
-  /** Thuộc tính transform của SVG. */
+  /** The SVG transform attribute. */
   transform: string;
   anchors: Record<string, WorldAnchor>;
-  /** Vị trí nhãn số. */
+  /** Position of the number tag. */
   tag: Pt;
   corners: Pt[];
 }
@@ -42,14 +42,14 @@ export interface ResolvedLink {
   link: SetupLink;
   a: WorldAnchor;
   b: WorldAnchor;
-  /** Đường vẽ chính. */
+  /** The main path. */
   d: string;
-  /** Các điểm dùng để tính khung bao. */
+  /** The points used for the bounding box. */
   pts: Pt[];
-  /** Kẹp / vòng đỡ: khớp bắt trụ và đai kẹp. */
+  /** Clamp / ring: the boss on the rod and the band around the item. */
   boss?: Pt;
   band?: { x: number; y: number; dir: number; r: number };
-  /** Tia sáng: mũi tên tại điểm giữa. */
+  /** Light ray: an arrowhead at the midpoint. */
   arrow?: { x: number; y: number; dir: number };
 }
 
@@ -105,11 +105,11 @@ const splitRef = (ref: string): [string, string] => {
   return [ref.slice(0, i), ref.slice(i + 1)];
 };
 
-// ───────────────────────── Đường nối ─────────────────────────
+// ───────────────────────── Link paths ─────────────────────────
 
 const fmt = (p: Pt) => `${r2(p[0])},${r2(p[1])}`;
 
-/** Đường gấp khúc bo tròn góc. */
+/** A polyline with rounded corners. */
 export function roundedPolyline(points: Pt[], radius = 6): string {
   const pts = points.filter((p, i) => i === 0 || Math.hypot(p[0] - points[i - 1]![0], p[1] - points[i - 1]![1]) > 0.01);
   if (pts.length < 2) return '';
@@ -128,7 +128,7 @@ export function roundedPolyline(points: Pt[], radius = 6): string {
   return `${d} L${fmt(pts[pts.length - 1]!)}`;
 }
 
-/** Đường cong trơn đi qua mọi điểm (Catmull-Rom → Bézier). */
+/** A smooth curve through every point (Catmull-Rom → Bézier). */
 export function smoothPath(pts: Pt[]): string {
   if (pts.length < 2) return '';
   let d = `M${fmt(pts[0]!)}`;
@@ -188,7 +188,7 @@ function wirePath(link: SetupLink, a: WorldAnchor, b: WorldAnchor): { d: string;
   } else if (link.route === 'vh') {
     pts = [A, [A[0], B[1]], B];
   } else {
-    // 'u': đi ra theo hướng cọc một đoạn `depth` rồi nối hai đầu bằng một thanh ngang / dọc.
+    // 'u': leave along the terminal's direction for `depth`, then join the two ends with a horizontal / vertical bar.
     const depth = link.depth ?? 22;
     const ua = unit(a.dir);
     const ub = unit(b.dir);
@@ -225,7 +225,7 @@ function resolveLink(link: SetupLink, a: WorldAnchor, b: WorldAnchor): ResolvedL
     }
     case 'clamp':
     case 'ring': {
-      // a = đỉnh trụ giá; b = vùng kẹp. Thanh kẹp luôn nằm ngang ở độ cao vùng kẹp.
+      // a = top of the stand rod; b = the grip zone. The clamp arm is always horizontal, at the height of the grip zone.
       const r = b.r ?? 8;
       const side = b.x >= a.x ? 1 : -1;
       const reach = link.kind === 'ring' ? r + 5 : (r + 3) * Math.abs(Math.cos(b.dir * D2R)) + 3 * Math.abs(Math.sin(b.dir * D2R));
@@ -262,11 +262,11 @@ function resolveLink(link: SetupLink, a: WorldAnchor, b: WorldAnchor): ResolvedL
   }
 }
 
-// ───────────────────────── Lắp ghép ─────────────────────────
+// ───────────────────────── Assembly ─────────────────────────
 
 /**
- * Bề rộng ước lượng của một ghi chú (đơn vị sơ đồ), theo cỡ chữ ghi chú trong glyph.css.
- * Ước lượng theo số ký tự: đủ để chừa chỗ cho khung hình ở mọi ngôn ngữ chữ Latin.
+ * Estimated width of a note (diagram units), from the font size of notes in glyph.css.
+ * Estimated from the character count: enough to leave room in the view box in every Latin-script language.
  */
 export const noteWidth = (text: string | undefined) => (text ?? '').length * 5.4;
 
@@ -276,7 +276,7 @@ export function assemble(diagram: Diagram): Assembled {
   const pending = [...diagram.parts];
   const seen = new Set<string>();
   for (const p of diagram.parts) {
-    if (seen.has(p.key)) errors.push(`Khóa bộ phận trùng: ${p.key}`);
+    if (seen.has(p.key)) errors.push(`Duplicate part key: ${p.key}`);
     seen.add(p.key);
   }
 
@@ -287,7 +287,7 @@ export function assemble(diagram: Diagram): Assembled {
       const part = pending[i]!;
       const glyph = getGlyph(part.apparatus);
       if (!glyph) {
-        errors.push(`${part.key}: chưa có glyph cho "${part.apparatus}"`);
+        errors.push(`${part.key}: no glyph for "${part.apparatus}"`);
         pending.splice(i--, 1);
         progress = true;
         continue;
@@ -296,17 +296,17 @@ export function assemble(diagram: Diagram): Assembled {
       if (part.attach) {
         const [tk, tp] = splitRef(part.attach.to);
         if (!seen.has(tk)) {
-          errors.push(`${part.key}: nối tới bộ phận không tồn tại "${tk}"`);
+          errors.push(`${part.key}: attached to a part that does not exist, "${tk}"`);
           pending.splice(i--, 1);
           progress = true;
           continue;
         }
         const target = byKey.get(tk);
-        if (!target) continue; // đích chưa được đặt, chờ vòng sau
+        if (!target) continue; // the target is not placed yet: wait for the next pass
         const ta = target.anchors[tp];
         const la = glyph.anchors[part.attach.port];
         if (!ta || !la) {
-          errors.push(`${part.key}: không tìm thấy anchor ${!la ? `"${part.attach.port}" trên ${part.apparatus}` : `"${tp}" trên ${tk}`}`);
+          errors.push(`${part.key}: no anchor ${!la ? `"${part.attach.port}" on ${part.apparatus}` : `"${tp}" on ${tk}`}`);
           pending.splice(i--, 1);
           progress = true;
           continue;
@@ -326,7 +326,7 @@ export function assemble(diagram: Diagram): Assembled {
       } else {
         const at = part.at ?? [0, 0];
         const rot = part.rot ?? 0;
-        // Đặt tự do: quay quanh tâm khung hình.
+        // Free placement: rotate about the centre of the glyph's box.
         const cx = glyph.w / 2;
         const cy = glyph.h / 2;
         const c = Math.cos(rot * D2R);
@@ -337,7 +337,7 @@ export function assemble(diagram: Diagram): Assembled {
       progress = true;
     }
   }
-  for (const p of pending) errors.push(`${p.key}: không đặt được (nối vòng tròn?)`);
+  for (const p of pending) errors.push(`${p.key}: cannot be placed (circular attachment?)`);
 
   const parts: Placed[] = [];
   let n = 0;
@@ -352,7 +352,7 @@ export function assemble(diagram: Diagram): Assembled {
     if (typeof e !== 'string') return { x: e.at[0], y: e.at[1], dir: e.dir ?? 0 };
     const [k, a] = splitRef(e);
     const anchor = byKey.get(k)?.anchors[a];
-    if (!anchor) errors.push(`${where}: không tìm thấy anchor "${e}"`);
+    if (!anchor) errors.push(`${where}: no anchor "${e}"`);
     return anchor ?? null;
   };
 

@@ -6,8 +6,8 @@ import { LOCALE_INFO, type Locale } from './locales.ts';
 const I18nContext = createContext<I18n | null>(null);
 
 /**
- * Cấp ngôn ngữ cho cây con. Treo (Suspense) cho tới khi văn bản của ngôn ngữ này nạp xong;
- * nạp rồi thì đọc đồng bộ (xem loadProse).
+ * Provides the language to the subtree. Suspends until the prose of this language has loaded;
+ * once loaded, it is read synchronously (see loadProse).
  */
 export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   const prose = use(loadProse(locale));
@@ -22,6 +22,6 @@ export function I18nProvider({ locale, children }: { locale: Locale; children: R
 
 export function useI18n(): I18n {
   const v = use(I18nContext);
-  if (!v) throw new Error('useI18n() phải nằm trong <I18nProvider>');
+  if (!v) throw new Error('useI18n() must be used inside <I18nProvider>');
   return v;
 }

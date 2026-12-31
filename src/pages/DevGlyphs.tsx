@@ -4,8 +4,8 @@ import { getGlyph } from '../glyphs/index.ts';
 import { GlyphView } from '../components/GlyphView.tsx';
 
 /**
- * Trang kiểm tra hình vẽ: /dev/glyphs  hoặc  /dev/glyphs?c=electricity,optics  hoặc  ?ids=beaker,burette
- * Hiện mọi glyph kèm chấm đánh số tại từng anchor (đỏ = anchor của cổng chưa khai trong glyph).
+ * Drawing check page: /dev/glyphs  or  /dev/glyphs?c=electricity,optics  or  ?ids=beaker,burette
+ * Shows every glyph with a numbered dot at each anchor, and lists the ports that have no anchor in the glyph.
  */
 export function DevGlyphs() {
   const [q] = useSearchParams();

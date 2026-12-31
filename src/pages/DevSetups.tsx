@@ -9,8 +9,8 @@ import { validateDiagram } from '../engine/validate.ts';
 import { DEFAULT_LOCALE, isLocale } from '../i18n/locales.ts';
 
 /**
- * Trang kiểm tra sơ đồ: /dev/setups  hoặc  /dev/setups?ids=a,b  hoặc  ?fam=1 (sơ đồ minh họa kiểu nối),
- * ?lang=vi để xem ghi chú bằng ngôn ngữ khác (khung hình mỗi ngôn ngữ một khác vì độ dài ghi chú).
+ * Diagram check page: /dev/setups  or  /dev/setups?ids=a,b  or  ?fam=1 (the demo diagrams of the connection types),
+ * ?lang=vi to see the notes in another language (the view box differs per language, with the length of the notes).
  */
 export function DevSetups() {
   const [q] = useSearchParams();

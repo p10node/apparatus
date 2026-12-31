@@ -2,13 +2,13 @@ import type { FC } from 'react';
 import type { GlyphProps } from '../data/types.ts';
 
 /**
- * Điểm neo trên hình vẽ.
- *  - (x, y): tọa độ trong hệ cục bộ của glyph (gốc ở góc trên-trái, y hướng xuống).
- *  - dir: hướng "đi ra" khỏi dụng cụ tại cổng đó, tính bằng độ: 0 = phải, 90 = xuống, 180 = trái, -90 = lên.
- *  - r: nửa bề rộng của phần được kẹp (chỉ dùng cho anchor loại grip).
+ * An anchor on a drawing.
+ *  - (x, y): coordinates in the glyph's own frame (origin at the top-left corner, y pointing down).
+ *  - dir: the direction pointing "out" of the item at that port, in degrees: 0 = right, 90 = down, 180 = left, -90 = up.
+ *  - r: half the width of the clamped part (only for anchors of kind grip).
  *
- * Hai dụng cụ nối cứng với nhau khi hai anchor trùng vị trí và hai hướng đối nhau —
- * bộ máy lắp ghép (src/engine/assemble.ts) tự tính phép quay + tịnh tiến từ quy tắc này.
+ * Two items attach rigidly when two anchors coincide and face each other;
+ * the assembly engine (src/engine/assemble.ts) works out the rotation and the translation from that rule.
  */
 export interface Anchor {
   x: number;
@@ -18,12 +18,12 @@ export interface Anchor {
 }
 
 export interface Glyph {
-  /** Kích thước khung hình. Đơn vị dùng chung cho mọi glyph: khớp nhám 24/29 rộng 20, ống thủy tinh rộng 6. */
+  /** Size of the glyph's box. One unit for all glyphs: a 24/29 ground joint is 20 wide, a glass tube 6 wide. */
   w: number;
   h: number;
   anchors: Record<string, Anchor>;
   Draw: FC<GlyphProps>;
-  /** Vị trí mặc định của nhãn số trong sơ đồ (tọa độ cục bộ, có thể nằm ngoài khung). */
+  /** Default position of the number tag in a diagram (local coordinates; it may lie outside the box). */
   tag?: [number, number];
 }
 

@@ -1,6 +1,6 @@
 /**
- * Dựng trang trên máy chủ như bước dựng sẵn (scripts/prerender.tsx): đúng ngôn ngữ, đúng nội dung, đúng liên kết,
- * và tiêu đề / mô tả / URL chuẩn từ src/i18n/meta.ts.
+ * Renders pages on the server as the prerender step does (scripts/prerender.tsx): right language, right content, right links,
+ * and the title / description / canonical URL from src/i18n/meta.ts.
  */
 import { describe, expect, test } from 'bun:test';
 import { prerender } from 'react-dom/static';
@@ -21,22 +21,22 @@ async function html(url: string, basename = '/') {
   return new Response(prelude).text();
 }
 
-describe('dựng trang trên máy chủ', () => {
-  test('trang chủ mặc định là tiếng Anh, liên kết không có tiền tố và kết thúc bằng /', async () => {
+describe('server rendering', () => {
+  test('the home page defaults to English; links have no prefix and end in /', async () => {
     const h = await html('/');
     expect(h).toContain(MESSAGES.en.home.title);
     expect(h).toContain('href="/apparatus/"');
     expect(h).not.toContain('href="/vi/');
   });
 
-  test('trang tiếng Việt: nội dung tiếng Việt, liên kết giữ tiền tố /vi/', async () => {
+  test('Vietnamese page: Vietnamese content, links keep the /vi/ prefix', async () => {
     const h = await html('/vi/apparatus/burette/');
     expect(h).toContain(NAMES.vi.apparatus.burette.name);
     expect(h).toContain((await loadProse('vi')).apparatus.burette.summary.slice(0, 40));
     expect(h).toContain('href="/vi/apparatus/"');
   });
 
-  test('bộ lắp: sơ đồ có ghi chú bằng đúng ngôn ngữ', async () => {
+  test('setup: the diagram carries notes in the right language', async () => {
     const en = await html('/setups/simple-distillation/');
     const vi = await html('/vi/setups/simple-distillation/');
     const notesEn = (await loadProse('en')).setups['simple-distillation']!.notes!;
@@ -45,12 +45,12 @@ describe('dựng trang trên máy chủ', () => {
     for (const n of notesVi) expect(vi).toContain(n);
   });
 
-  test('triển khai ở thư mục con: liên kết mang thư mục gốc', async () => {
+  test('deployed under a subfolder: links carry the base path', async () => {
     const h = await html('/sub/vi/', '/sub/');
     expect(h).toContain('href="/sub/vi/apparatus/"');
   });
 
-  test('chân mọi trang có địa chỉ liên hệ, là một liên kết mailto, trong câu của đúng ngôn ngữ', async () => {
+  test('the footer of every page has the contact address, as a mailto link, in a sentence in the right language', async () => {
     for (const [url, locale] of [['/', 'en'], ['/vi/safety/', 'vi'], ['/vi/khong-co/', 'vi']] as const) {
       const h = await html(url);
       const [before, after] = MESSAGES[locale].layout.contact.split('{email}');
@@ -60,20 +60,20 @@ describe('dựng trang trên máy chủ', () => {
     }
   });
 
-  test('đường dẫn lạ ra trang không tìm thấy, đúng ngôn ngữ', async () => {
+  test('an unknown path gives the not-found page, in the right language', async () => {
     expect(await html('/vi/khong-co/')).toContain(MESSAGES.vi.notFound.title('page'));
     expect(await html('/nothing-here/')).toContain(MESSAGES.en.notFound.title('page'));
   });
 });
 
-describe('tiêu đề và URL chuẩn của trang', () => {
-  test('mỗi loại trang có tiêu đề, mô tả, URL chuẩn', async () => {
+describe('page titles and canonical URLs', () => {
+  test('every kind of page has a title, a description and a canonical URL', async () => {
     const en = makeI18n('en', await loadProse('en'));
     const vi = makeI18n('vi', await loadProse('vi'));
     expect(pageMeta(en, '/').title).toBe(MESSAGES.en.meta.title);
     expect(pageMeta(vi, '/apparatus/beaker/').title).toBe(MESSAGES.vi.meta.page(NAMES.vi.apparatus.beaker.name));
     expect(pageMeta(en, '/apparatus/beaker').canonical).toBe('/apparatus/beaker/');
-    // Trang kiểu nối con trùng nội dung trang Kiểu nối: trỏ URL chuẩn về đó.
+    // The page of one connection type duplicates the Connections page: its canonical URL points there.
     expect(pageMeta(en, '/connections/hose/').canonical).toBe('/connections/');
     expect(pageMeta(en, '/setups/titration/').description.length).toBeGreaterThan(20);
     expect(pageMeta(en, '/connections/').description).not.toContain('*');

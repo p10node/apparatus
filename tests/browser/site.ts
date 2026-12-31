@@ -1,28 +1,28 @@
 /**
- * Phần dùng chung của các test trình duyệt: trang đã build, phục vụ theo cách Cloudflare Pages phục vụ, và một trình duyệt.
+ * Shared by the browser tests: the built site, served the way Cloudflare Pages serves it, and one browser.
  *
- * Máy chủ gửi các tiêu đề của dist/_headers, nên test chạy dưới đúng Content-Security-Policy của trang thật, và
- * áp các luật của dist/_redirects. Cổng do hệ điều hành cấp. Trình duyệt: xem launch() bên dưới.
+ * The server sends the headers of dist/_headers, so the tests run under the very Content-Security-Policy of the real site, and
+ * applies the rules of dist/_redirects. The port is assigned by the operating system. The browser: see launch() below.
  *
- * Cần bản build ở gốc tên miền (BASE_PATH=/), như bản triển khai lên Pages.
+ * Needs a build at the root of the domain (BASE_PATH=/), like the one deployed to Pages.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright-core';
 
 const DIST = join(import.meta.dir, '../../dist');
-if (!existsSync(join(DIST, '_headers'))) throw new Error('test trình duyệt: thiếu dist/_headers, chạy `bun run build` trước');
+if (!existsSync(join(DIST, '_headers'))) throw new Error('browser tests: dist/_headers is missing, run `bun run build` first');
 
-/** Các tiêu đề dist/_headers đặt cho mọi địa chỉ: những dòng thụt vào dưới luật "/*". */
+/** The headers dist/_headers sets for every address: the indented lines under the "/*" rule. */
 const headers: Record<string, string> = {};
 for (const line of (readFileSync(join(DIST, '_headers'), 'utf8').split('\n/*\n')[1] ?? '').split('\n')) {
   if (!line.startsWith('  ')) break;
   const at = line.indexOf(':');
   headers[line.slice(0, at).trim()] = line.slice(at + 1).trim();
 }
-if (!headers['Content-Security-Policy']) throw new Error('test trình duyệt: dist/_headers không có Content-Security-Policy cho "/*" (bản build phải dùng BASE_PATH=/)');
+if (!headers['Content-Security-Policy']) throw new Error('browser tests: dist/_headers has no Content-Security-Policy for "/*" (the build must use BASE_PATH=/)');
 
-/** Các luật của dist/_redirects: "<từ> <tới> <mã>", <từ> có thể kết thúc bằng /* và <tới> dùng :splat. */
+/** The rules of dist/_redirects: "<from> <to> <code>"; <from> may end in /* and <to> may use :splat. */
 const redirects = readFileSync(join(DIST, '_redirects'), 'utf8')
   .split('\n')
   .filter((line) => line.trim() && !line.startsWith('#'))
@@ -44,8 +44,8 @@ function redirected(pathname: string): { to: string; status: number } | undefine
 const isFile = (f: string) => existsSync(f) && statSync(f).isFile();
 
 /**
- * Thứ tự của Pages: luật chuyển hướng, rồi tệp đúng tên, rồi /x/ → x/index.html, /x → 308 sang /x/,
- * còn lại là 404.html gần nhất với mã 404.
+ * The order Pages follows: redirect rules, then a file of that exact name, then /x/ → x/index.html, /x → 308 to /x/,
+ * and otherwise the nearest 404.html with status 404.
  */
 function respond(req: Request): Response {
   const { pathname, search } = new URL(req.url);
@@ -61,8 +61,8 @@ function respond(req: Request): Response {
 }
 
 /**
- * Trình duyệt cho test, theo thứ tự: CHROME_PATH nếu có đặt; Chrome cài sẵn trên máy (máy cá nhân, runner của CI);
- * không có thì Chromium do Playwright tải về (`bunx playwright-core install chromium`).
+ * The browser for the tests, in order: CHROME_PATH if it is set; the Chrome installed on the machine (a laptop, a CI runner);
+ * failing that, the Chromium that Playwright downloads (`bunx playwright-core install chromium`).
  */
 async function launch(): Promise<Browser> {
   const executablePath = process.env.CHROME_PATH;
@@ -74,7 +74,7 @@ async function launch(): Promise<Browser> {
       return await chromium.launch();
     } catch {
       const why = String((noChrome as Error).message).split('\n')[0];
-      throw new Error(`test trình duyệt: không có trình duyệt nào chạy được (${why}). Cài Google Chrome, hoặc chạy \`bunx playwright-core install chromium\`, hoặc đặt CHROME_PATH.`);
+      throw new Error(`browser tests: no browser could be started (${why}). Install Google Chrome, or run \`bunx playwright-core install chromium\`, or set CHROME_PATH.`);
     }
   }
 }
@@ -96,20 +96,20 @@ export class Site {
   }
 
   async stop() {
-    // Chrome có khi mất nhiều giây mới tự đóng; phần còn lại playwright dọn khi test thoát.
+    // Chrome can take many seconds to close by itself; playwright cleans up the rest when the tests exit.
     await Promise.race([this.browser.close(), Bun.sleep(2000)]);
     await this.server.stop(true);
   }
 
   url = (path: string) => new URL(path, this.server.url).href;
 
-  /** Đường dẫn (kèm ?query) mà thẻ đang ở, sau mọi chuyển hướng. */
+  /** The path (with ?query) the tab is at, after every redirect. */
   at = (page: Page) => {
     const { pathname, search } = new URL(page.url());
     return `${pathname}${search}`;
   };
 
-  /** Chạy một test trong thẻ riêng (bộ nhớ, localStorage riêng) rồi đóng. */
+  /** Runs one test in its own tab (its own memory and localStorage), then closes it. */
   async tab(run: (page: Page) => Promise<void>, options: BrowserContextOptions = {}) {
     const context = await this.browser.newContext({ viewport: { width: 1280, height: 850 }, ...options });
     try {
@@ -119,7 +119,7 @@ export class Site {
     }
   }
 
-  /** Mở một địa chỉ và chờ ứng dụng nhận trang. Trả về mã trạng thái của phản hồi cuối (sau chuyển hướng). */
+  /** Opens an address and waits for the app to take over the page. Returns the status of the last response (after redirects). */
   async open(page: Page, path: string): Promise<number | undefined> {
     const response = await page.goto(this.url(path));
     await started(page);
@@ -127,14 +127,14 @@ export class Site {
   }
 }
 
-/** Ứng dụng đã vẽ hoặc hydrate xong: React đánh dấu phần tử nó gắn vào, và màn chờ văn bản đã hết. */
+/** The app has rendered or hydrated: React marks the element it mounts on, and the loading screen of the prose is gone. */
 export const started = (page: Page) =>
   page.waitForFunction(() => {
     const root = document.getElementById('root');
     return !!root && Object.keys(root).some((k) => k.startsWith('__reactContainer')) && !root.querySelector('.boot');
   });
 
-/** Ghi lại mọi lỗi và cảnh báo trang nói ra (gồm vi phạm CSP và lệch hydrate): một trang lành thì không nói gì. */
+/** Records every error and warning the page emits (including CSP violations and hydration mismatches): a healthy page says nothing. */
 export function listen(page: Page): string[] {
   const said: string[] = [];
   page.on('pageerror', (e) => said.push(e.message));

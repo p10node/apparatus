@@ -1,7 +1,7 @@
 /**
- * Tiêu đề, mô tả và URL chuẩn của từng trang: một hàm thuần, dùng chung cho
- *   - trình duyệt (Layout đặt document.title khi đổi trang),
- *   - bước dựng sẵn HTML (scripts/prerender.tsx ghi vào <head>: title, description, canonical, hreflang).
+ * Title, description and canonical URL of every page: one pure function, shared by
+ *   - the browser (Layout sets document.title on navigation),
+ *   - the prerender step (scripts/prerender.tsx writes them into <head>: title, description, canonical, hreflang).
  */
 import { matchPath } from 'react-router-dom';
 import { APPARATUS_IDS, isApparatusId } from '../data/apparatus/index.ts';
@@ -15,18 +15,18 @@ import { withSlash } from './locales.ts';
 export interface PageMeta {
   title: string;
   description: string;
-  /** Đường dẫn (không tiền tố ngôn ngữ) của bản chuẩn của trang này; trang trùng nội dung trỏ về trang gốc. */
+  /** Path (without the language prefix) of the canonical version of this page; a page with duplicate content points to the original. */
   canonical: string;
   found: boolean;
 }
 
-/** Bỏ dấu *nhấn mạnh* của chữ giao diện (components/Rich.tsx) và rút gọn cho thẻ description. */
+/** Strips the *emphasis* marks of interface text (components/Rich.tsx) and shortens it for the description tag. */
 const plain = (s: string, max = 300) => {
   const t = s.replace(/\*([^*]+)\*/g, '$1').replace(/\s+/g, ' ').trim();
   return t.length > max ? `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : t;
 };
 
-/** `rest`: đường dẫn trong ngôn ngữ, ví dụ '/apparatus/beaker/' (đã bỏ tiền tố /vi). */
+/** `rest`: the path within the language, e.g. '/apparatus/beaker/' (the /vi prefix already removed). */
 export function pageMeta(t: I18n, rest: string): PageMeta {
   const { m, prose } = t;
   const page = (title: string, description: string, canonical = rest): PageMeta => ({

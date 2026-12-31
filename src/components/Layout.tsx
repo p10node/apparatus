@@ -28,14 +28,14 @@ export function Layout() {
   const { pathname } = useLocation();
   const t = useI18n();
   const { m } = t;
-  // Câu liên hệ là chuỗi thuần có chỗ đặt {email}; địa chỉ chen vào đó dưới dạng liên kết.
+  // The contact sentence is a plain string with an {email} placeholder; the address goes in there as a link.
   const [contactBefore, contactAfter = ''] = m.layout.contact.split('{email}');
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  // Tiêu đề và mô tả theo trang: cùng một hàm với bước dựng sẵn HTML, nên khớp nhau.
+  // Title and description per page: the same function as the prerender step, so the two agree.
   useEffect(() => {
     const meta = pageMeta(t, splitLocale(pathname).rest);
     document.title = meta.title;

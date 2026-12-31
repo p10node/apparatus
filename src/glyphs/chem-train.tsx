@@ -1,10 +1,10 @@
-/** Lọc, chiết, chưng cất; khớp nối & phụ kiện; điều chế và xử lý khí. */
+/** Filtration, extraction, distillation; joints & adapters; gas preparation and handling. */
 import type { ReactNode } from 'react';
 import type { Glyph, GlyphSet } from './types.ts';
 import type { P } from './kit.tsx';
 import { Barb, Cone, Liquid, Rim, Socket, Stopcock, Term, Ticks, along, f, line, poly } from './kit.tsx';
 
-// ───────────────────────── Sinh hàn (dùng chung áo nước) ─────────────────────────
+// ───────────────────────── Condensers (sharing one water jacket) ─────────────────────────
 
 const JACKET = 'M21,30 Q12,32 12,42 L12,158 Q12,168 21,170 L31,170 Q40,168 40,158 L40,42 Q40,32 31,30 Z';
 
@@ -55,7 +55,7 @@ const vigreuxSide = (x: number, inward: number, offset: number) => {
   return `${d} L${x},170 L${x + (inward > 0 ? 0.5 : -0.5)},174`;
 };
 
-// ───────────────────────── Đầu cất & ống nối cong: hình học tính bằng mã ─────────────────────────
+// ───────────────────────── Still heads & bends: geometry computed in code ─────────────────────────
 
 const SH_O: P = [26, 30];
 const SH_DEG = 15;
@@ -267,7 +267,7 @@ export const train: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Khớp nối & phụ kiện ─────────────────────────
+  // ───────────────────────── Joints & adapters ─────────────────────────
 
   'still-head': {
     w: 104,
@@ -463,7 +463,7 @@ export const train: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Điều chế & xử lý khí ─────────────────────────
+  // ───────────────────────── Gas preparation & handling ─────────────────────────
 
   'gas-washing-bottle': {
     w: 70,

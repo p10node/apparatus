@@ -1,9 +1,9 @@
 /**
- * Ghép cấu trúc (src/data, không chữ) với văn bản của một ngôn ngữ thành thứ để hiển thị.
+ * Joins structure (src/data, no text) with the text of one language into what is displayed.
  *
- * Sơ đồ đã gắn chữ được nhớ theo đối tượng văn bản: cùng ngôn ngữ thì cùng một đối tượng Diagram,
- * nên mọi useMemo(assemble(diagram)) phía sau giữ được kết quả. Khung hình của sơ đồ phụ thuộc độ dài
- * ghi chú, tức là phụ thuộc ngôn ngữ, nên mỗi ngôn ngữ có một bản riêng là đúng.
+ * A localized diagram is memoized by its text object: same language, same Diagram object,
+ * so every useMemo(assemble(diagram)) downstream keeps its result. The view box of a diagram depends on the length
+ * of its notes, that is, on the language, so one copy per language is right.
  */
 import type { Diagram, FamilyDef, SetupDef } from '../data/types.ts';
 import type { DiagramText, FamilyText, Prose, SetupText } from './types.ts';
@@ -46,7 +46,7 @@ const familyViews = new WeakMap<FamilyText, FamilyView>();
 
 export function setupView(def: SetupDef, prose: Prose): SetupView {
   const text = prose.setups[def.id];
-  if (!text) throw new Error(`Thiếu văn bản cho bộ lắp "${def.id}"`);
+  if (!text) throw new Error(`No text for setup "${def.id}"`);
   let v = setupViews.get(text);
   if (!v) {
     v = { ...def, diagram: localizeDiagram(def.diagram, text), text };

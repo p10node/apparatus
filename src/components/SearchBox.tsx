@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/context.tsx';
 import { useLocaleNavigate } from '../i18n/routing.tsx';
 import { search } from '../lib/search.ts';
 
-/** Ô tìm kiếm toàn cục: không phân biệt dấu, tìm theo tên ở mọi ngôn ngữ và tên gọi khác. */
+/** The global search box: ignores diacritics, searches names in every language and aliases. */
 export function SearchBox({ large, hotkey }: { large?: boolean; hotkey?: boolean }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);

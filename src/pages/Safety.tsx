@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/context.tsx';
 import { Link } from '../i18n/routing.tsx';
 import { ApparatusCard } from '../components/Cards.tsx';
 
-/** Phần cấu trúc của từng nhóm nguy cơ: thứ tự và trang liên quan. Chữ nằm ở src/content/<locale>/safety.ts. */
+/** The structural part of each hazard group: order and related pages. The text lives in src/content/<locale>/safety.ts. */
 const HAZARDS: { id: HazardId; link: { family: FamilyId } | { apparatus: string } }[] = [
   { id: 'glass', link: { family: 'stopper' } },
   { id: 'heat', link: { family: 'support' } },

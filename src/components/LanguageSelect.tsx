@@ -5,8 +5,8 @@ import { useI18n } from '../i18n/context.tsx';
 import { LOCALES, LOCALE_INFO, isLocale, localePath, saveLocalePref, splitLocale } from '../i18n/locales.ts';
 
 /**
- * Ô chọn ngôn ngữ. Giữ nguyên trang và bộ lọc đang xem, chỉ đổi tiền tố ngôn ngữ trên URL.
- * Nạp văn bản của ngôn ngữ mới trước rồi mới chuyển, để không chớp màn hình chờ.
+ * The language selector. Keeps the page and the filters in view; only the language prefix in the URL changes.
+ * Loads the prose of the new language first and only then navigates, so that no loading screen flashes.
  */
 export function LanguageSelect() {
   const { locale, m } = useI18n();
@@ -20,7 +20,7 @@ export function LanguageSelect() {
     try {
       await loadProse(next);
     } catch {
-      // Nạp lỗi (mất mạng): vẫn chuyển, trang sẽ hiện màn chờ và thử lại.
+      // Loading failed (offline): navigate anyway; the page shows the loading screen and tries again.
     }
     startTransition(() => navigate(`${localePath(next, rest)}${search}${hash}`));
   };

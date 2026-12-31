@@ -238,7 +238,7 @@ export function Connections() {
   const { m } = t;
   useEffect(() => {
     if (!id) return;
-    // Chờ một khung hình để phần tử kịp dựng rồi mới cuộn tới.
+    // Wait one frame for the element to render before scrolling to it.
     const t = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
     return () => cancelAnimationFrame(t);
   }, [id]);

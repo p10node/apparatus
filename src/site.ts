@@ -1,7 +1,7 @@
 /**
- * Thông tin của trang không thuộc về nơi chạy: khai một lần, dùng chung cho giao diện và test.
- * Mô-đun thuần (không React, không DOM). Địa chỉ triển khai (SITE_URL) và các cổng nằm ở .env.
+ * Facts about the site that do not depend on where it runs: declared once, shared by the interface and the tests.
+ * A plain module (no React, no DOM). The address of the deployment (SITE_URL) and the ports live in .env.
  */
 
-/** Nơi người đọc gửi góp ý và báo chỗ sai. Hiện ở chân mọi trang. */
+/** Where readers send suggestions and corrections. Shown in the footer of every page. */
 export const CONTACT_EMAIL = 'oss@p10node.org';

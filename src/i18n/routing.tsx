@@ -1,6 +1,6 @@
 /**
- * Link, NavLink và navigate có gắn ngôn ngữ: trong mã trang chỉ viết đường dẫn trơn ('/apparatus/x'),
- * tiền tố ngôn ngữ ('/vi') được thêm ở đây. Đổi quy ước URL chỉ cần sửa src/i18n/locales.ts.
+ * Language-aware Link, NavLink and navigate: page code only writes plain paths ('/apparatus/x'),
+ * and the language prefix ('/vi') is added here. Changing the URL convention only means editing src/i18n/locales.ts.
  */
 import { useCallback } from 'react';
 import {

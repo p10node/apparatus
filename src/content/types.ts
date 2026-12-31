@@ -1,46 +1,46 @@
 /**
- * Kiểu dữ liệu của các bộ văn bản theo ngôn ngữ (src/content/<locale>/).
+ * Types of the per-language text sets (src/content/<locale>/).
  *
- * Cấu trúc (id, cổng, sơ đồ) nằm ở src/data và không chứa chữ. Mọi chữ hiển thị nằm ở đây,
- * mỗi ngôn ngữ một thư mục cùng hình dạng. Thêm một ngôn ngữ = thêm một thư mục và đăng ký
- * trong src/i18n/locales.ts; tests/unit/i18n.test.ts kiểm tra thư mục mới có đủ và khớp với bản gốc.
+ * Structure (ids, ports, diagrams) lives in src/data and holds no text. Every displayed word lives here,
+ * one folder per language, all of the same shape. Adding a language = adding a folder and registering it
+ * in src/i18n/locales.ts; tests/unit/i18n.test.ts checks that the new folder is complete and matches the reference.
  *
- * Chia hai phần:
- *   - names.ts (nạp ngay, mọi ngôn ngữ): tên dụng cụ, tên khác, nhãn cổng, tên bộ lắp, tên kiểu nối.
- *     Nhỏ, và cần cho tìm kiếm chéo ngôn ngữ (gõ "condenser" khi đang xem tiếng Việt vẫn ra).
- *   - phần còn lại (nạp khi cần, chỉ ngôn ngữ đang dùng): mô tả, cách dùng, lưu ý, bộ lắp, an toàn.
+ * Two parts:
+ *   - names.ts (loaded up front, every language): apparatus names, aliases, port labels, setup names, connection type names.
+ *     Small, and needed for cross-language search (typing "condenser" while reading Vietnamese still finds it).
+ *   - the rest (loaded on demand, only the language in use): descriptions, how to use, cautions, setups, safety.
  */
 import type { ApparatusId } from '../data/apparatus/index.ts';
 import type { FamilyId } from '../data/types.ts';
 
 export interface ApparatusText {
-  /** 1–2 câu: nó là gì, dùng để làm gì. */
+  /** 1–2 sentences: what it is and what it is for. */
   summary: string;
-  /** Công dụng phổ biến. */
+  /** Common uses. */
   uses: string[];
-  /** Các bước dùng đúng cách. */
+  /** The steps for using it properly. */
   howTo: string[];
-  /** Biến thể, loại, cỡ. */
+  /** Variants, types, sizes. */
   variants?: { name: string; note: string }[];
-  /** Cách dùng khác, cách thay thế khi không có dụng cụ này. */
+  /** Other ways to use it, and substitutes when it is not available. */
   alternatives?: string[];
-  /** Lưu ý an toàn và sai lầm thường gặp. */
+  /** Safety cautions and common mistakes. */
   cautions: string[];
   tips?: string[];
-  /** Thông số điển hình. */
+  /** Typical specifications. */
   specs?: { label: string; value: string }[];
-  /** Hay dùng chung với dụng cụ nào, vì sao. `id` là cấu trúc: giống nhau ở mọi ngôn ngữ. */
+  /** What it is often used with, and why. `id` is structure: the same in every language. */
   pairsWith?: { id: string; why: string }[];
 }
 
-/** Một tệp nhóm dụng cụ (containers, separation...). Gộp lại phải đủ mọi id. */
+/** One file of a group of apparatus (containers, separation…). Together they must cover every id. */
 export type ApparatusTexts = Partial<Record<ApparatusId, ApparatusText>>;
 
 export interface NameEntry {
   name: string;
-  /** Tên gọi khác, dùng cho tìm kiếm. */
+  /** Aliases, for search. */
   aliases?: string[];
-  /** Nhãn cổng, theo id cổng trong registry. */
+  /** Port labels, by port id in the registry. */
   ports: Record<string, string>;
 }
 
@@ -50,7 +50,7 @@ export interface Names {
   families: Record<FamilyId, string>;
 }
 
-/** Chữ gắn lên một sơ đồ: vai trò từng bộ phận, ghi chú (theo thứ tự trong sơ đồ), ghi chú mối nối (theo chỉ số). */
+/** The text placed on a diagram: the role of each part, the notes (in diagram order), the link notes (by index). */
 export interface DiagramText {
   roles?: Record<string, string>;
   notes?: string[];
@@ -79,9 +79,9 @@ export type HazardId = 'glass' | 'heat' | 'chemicals' | 'gas' | 'electricity' | 
 
 export interface SafetyText {
   intro: string;
-  /** Lời nhắc tài liệu tham khảo. */
+  /** Reminder that this is reference material. */
   disclaimer: string;
-  /** Số khẩn cấp, theo vùng mà bản ngôn ngữ này hướng tới. */
+  /** Emergency number, for the region this language edition addresses. */
   emergency: string;
   before: string[];
   after: string[];
@@ -89,7 +89,7 @@ export interface SafetyText {
   incidents: { title: string; doNow: string[]; never: string[] }[];
 }
 
-/** Phần văn bản nạp theo ngôn ngữ. */
+/** The prose loaded per language. */
 export interface Prose {
   apparatus: Record<ApparatusId, ApparatusText>;
   setups: Record<string, SetupText>;

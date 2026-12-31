@@ -1,8 +1,8 @@
 import type { SetupDef } from '../types.ts';
 
 /**
- * Bộ lắp hóa học: chỉ có cấu trúc. Chữ (tên, nguyên lý, các bước, vai trò bộ phận, ghi chú) nằm ở
- * src/content/<locale>/setups.ts; ghi chú khớp theo thứ tự trong `notes`. Mặt bàn (nếu có) ở y = 400.
+ * Chemistry setups: structure only. The text (name, principle, steps, part roles, notes) lives in
+ * src/content/<locale>/setups.ts; notes are matched by their order in `notes`. The bench top, when there is one, is at y = 400.
  */
 export const chemistrySetups: SetupDef[] = [
   {

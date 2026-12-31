@@ -13,17 +13,17 @@ export interface Entry {
   id: string;
   title: string;
   sub: string;
-  /** Đường dẫn trơn, chưa gắn ngôn ngữ. */
+  /** Plain path, without the language prefix. */
   href: string;
-  /** Tiêu đề đã bỏ dấu. */
+  /** Title with diacritics stripped. */
   t: string;
-  /** Tên ở mọi ngôn ngữ khác, tên gọi khác ở mọi ngôn ngữ, id. */
+  /** Names in every other language, aliases in every language, the id. */
   a: string;
-  /** Phần mô tả (ngôn ngữ đang xem). */
+  /** The description (in the language being read). */
   body: string;
 }
 
-/** Tên và tên gọi khác của một dụng cụ ở mọi ngôn ngữ: gõ "condenser" khi đang xem tiếng Việt vẫn ra. */
+/** Names and aliases of an item in every language: typing "condenser" while reading Vietnamese still finds it. */
 function apparatusTerms(id: string): string[] {
   const out: string[] = [];
   for (const l of LOCALES) {
@@ -35,7 +35,7 @@ function apparatusTerms(id: string): string[] {
 
 const indexes = new WeakMap<I18n, Entry[]>();
 
-/** Chỉ mục tìm kiếm của một ngôn ngữ. Tiêu đề và mô tả theo ngôn ngữ đang xem; tên ở mọi ngôn ngữ đều tìm được. */
+/** The search index of one language. Titles and descriptions are in the language being read; names in every language are searchable. */
 export function searchIndex(t: I18n): Entry[] {
   const hit = indexes.get(t);
   if (hit) return hit;
@@ -103,7 +103,7 @@ function scoreEntry(e: Entry, tokens: string[]): number {
   return total;
 }
 
-/** Tìm theo tên (mọi ngôn ngữ), tên gọi khác và mô tả; không phân biệt dấu; mọi từ khóa đều phải khớp. */
+/** Searches names (every language), aliases and descriptions; ignores diacritics; every term must match. */
 export function search(t: I18n, query: string, opts: { types?: HitType[]; limit?: number } = {}): Entry[] {
   const tokens = fold(query).split(/\s+/).filter(Boolean);
   if (!tokens.length) return [];

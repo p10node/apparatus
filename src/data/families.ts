@@ -1,9 +1,9 @@
 import type { FamilyDef, FamilyId } from './types.ts';
 
 /**
- * Mười kiểu nối. Mỗi kiểu là một "ngữ pháp" ghép hai loại cổng (xem MATES trong mates.ts):
- * biết kiểu nối là biết hai dụng cụ bất kỳ có lắp được với nhau hay không.
- * Ở đây chỉ có sơ đồ minh họa; chữ nằm ở src/content/<locale>/families.ts.
+ * The ten connection types. Each is a "grammar" for mating two kinds of port (see MATES in mates.ts):
+ * know the connection type and you know whether any two items fit together.
+ * Only the demo diagrams are here; the text lives in src/content/<locale>/families.ts.
  */
 export const FAMILIES: FamilyDef[] = [
   {

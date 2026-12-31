@@ -1,13 +1,13 @@
 /**
- * Danh sách ngôn ngữ và quy ước đường dẫn.
+ * The list of languages and the URL convention.
  *
- * Ngôn ngữ nằm trong URL, nên mọi liên kết chia sẻ được đều mở đúng ngôn ngữ người gửi đang xem:
- *   - ngôn ngữ mặc định (tiếng Anh) không có tiền tố:  /apparatus/beaker/
- *   - ngôn ngữ khác có tiền tố:                        /vi/apparatus/beaker/
- * Lựa chọn của người dùng được ghi nhớ, nhưng chỉ dùng khi họ mở trang chủ trần (xem src/boot.ts).
+ * The language is in the URL, so every shareable link opens in the language its sender was reading:
+ *   - the default language (English) has no prefix:  /apparatus/beaker/
+ *   - every other language has one:                  /vi/apparatus/beaker/
+ * The reader's choice is remembered, but only used when they open the bare home page (see src/boot.ts).
  *
- * Thêm một ngôn ngữ: thêm mã vào LOCALES và LOCALE_INFO, thêm src/content/<mã>/ và src/i18n/messages/<mã>.ts,
- * đăng ký ở src/content/index.ts và src/i18n/messages/index.ts. tests/unit/i18n.test.ts sẽ báo phần còn thiếu.
+ * To add a language: add its code to LOCALES and LOCALE_INFO, add src/content/<code>/ and src/i18n/messages/<code>.ts,
+ * and register them in src/content/index.ts and src/i18n/messages/index.ts. tests/unit/i18n.test.ts reports what is missing.
  */
 
 export const LOCALES = ['en', 'vi'] as const;
@@ -16,11 +16,11 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
 export interface LocaleInfo {
-  /** Tên ngôn ngữ viết bằng chính ngôn ngữ đó, hiện trong ô chọn. */
+  /** The name of the language in the language itself, shown in the selector. */
   autonym: string;
-  /** Thẻ BCP 47 cho <html lang> và Intl. */
+  /** BCP 47 tag, for <html lang> and Intl. */
   tag: string;
-  /** Ngôn ngữ của tên phụ hiện dưới tên chính (thuật ngữ quốc tế), nếu có. */
+  /** Language of the secondary name shown under the main name (the international term), if any. */
   secondary?: Locale;
 }
 
@@ -32,7 +32,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
 export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
 
 /**
- * Tách tiền tố ngôn ngữ khỏi đường dẫn.
+ * Splits the language prefix off a path.
  *   '/vi/apparatus/x' → { locale: 'vi', rest: '/apparatus/x', explicit: true }
  *   '/apparatus/x'    → { locale: 'en', rest: '/apparatus/x', explicit: false }
  */
@@ -42,11 +42,11 @@ export function splitLocale(pathname: string): { locale: Locale; rest: string; e
   return { locale: DEFAULT_LOCALE, rest: pathname || '/', explicit: false };
 }
 
-/** Thêm / ở cuối: mọi trang có URL kết thúc bằng /, khớp với tệp dựng sẵn <đường dẫn>/index.html. */
+/** Adds the trailing /: the URL of every page ends in /, matching the prerendered file <path>/index.html. */
 export const withSlash = (pathname: string) => (pathname.endsWith('/') ? pathname : `${pathname}/`);
 
 /**
- * Gắn tiền tố ngôn ngữ vào một đường dẫn nội bộ (có thể kèm ?query, #hash) và chuẩn hóa / ở cuối.
+ * Prefixes an internal path (possibly with ?query, #hash) with the language and normalizes the trailing /.
  *   localePath('en', '/apparatus/x')     → '/apparatus/x/'
  *   localePath('vi', '/apparatus?c=gas') → '/vi/apparatus/?c=gas'
  */
@@ -63,6 +63,6 @@ export function saveLocalePref(locale: Locale) {
   try {
     localStorage.setItem(LOCALE_PREF_KEY, locale);
   } catch {
-    // Chế độ riêng tư: chỉ mất việc ghi nhớ.
+    // Private browsing: only the remembering is lost.
   }
 }

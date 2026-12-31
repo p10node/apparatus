@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-/** Hiện một chuỗi chữ giao diện, đổi *đoạn này* thành <em>. Giữ chữ giao diện là chuỗi thuần, dịch được, không chứa HTML. */
+/** Renders an interface string, turning *this part* into <em>. Keeps interface text as plain, translatable strings with no HTML. */
 export function Rich({ text }: { text: string }) {
   const parts = text.split(/\*([^*]+)\*/);
   return (

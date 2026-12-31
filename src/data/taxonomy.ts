@@ -1,9 +1,9 @@
 import type { Category, Domain, Fit, PortKind } from './types.ts';
 
 /**
- * Thứ tự hiển thị của lĩnh vực, nhóm, loại cổng và lớp tương thích. Không có chữ:
- * tên hiển thị nằm ở src/i18n/messages/<locale>.ts (domains, categories, portKinds, fits),
- * kiểu Messages bắt buộc mỗi ngôn ngữ đặt tên cho đủ mọi giá trị.
+ * Display order of the domains, categories, port kinds and fit classes. No text here:
+ * the display names live in src/i18n/messages/<locale>.ts (domains, categories, portKinds, fits),
+ * and the Messages type makes every language name every value.
  */
 
 export const DOMAIN_ORDER: Domain[] = ['chemistry', 'physics', 'biology', 'general'];

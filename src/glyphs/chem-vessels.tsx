@@ -1,10 +1,10 @@
-/** Bình chứa và dụng cụ đo thể tích. */
+/** Vessels and volumetric glassware. */
 import type { GlyphSet } from './types.ts';
 import { Barb, Liquid, Rim, Socket, Stopcock, Ticks, TicksH, along, f, rad, roundFlask } from './kit.tsx';
 
 const arcPt = (cx: number, cy: number, r: number, deg: number) =>
   `${f(cx + r * Math.cos(rad(deg)))},${f(cy + r * Math.sin(rad(deg)))}`;
-/** Cung tròn theo chiều kim đồng hồ từ góc a0 đến a1 (độ). */
+/** Clockwise arc from angle a0 to a1 (degrees). */
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number) =>
   `M${arcPt(cx, cy, r, a0)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${arcPt(cx, cy, r, a1)}`;
 
@@ -28,7 +28,7 @@ const VPIP =
   'M8,2 L8,84 Q3,92 3,115 Q3,138 8,146 L8,206 L9.3,228 L10.7,228 L12,206 L12,146 Q17,138 17,115 Q17,92 12,84 L12,2';
 const GPIP = 'M4.5,2 L4.5,206 L6.3,228 L7.7,228 L9.5,206 L9.5,2';
 
-/** Cổ bên của bình ba cổ, vẽ trong hệ quay quanh tâm bầu (60, 78). */
+/** Side neck of a three-neck flask, drawn in a frame rotated about the centre of the bulb (60, 78). */
 function SideNeck({ deg }: { deg: number }) {
   return (
     <g transform={`translate(60 78) rotate(${deg})`}>
@@ -349,7 +349,7 @@ export const vessels: GlyphSet = {
     ),
   },
 
-  // ───────────────────────── Đo thể tích ─────────────────────────
+  // ───────────────────────── Volumetric glassware ─────────────────────────
 
   'graduated-cylinder': {
     w: 50,

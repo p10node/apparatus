@@ -5,13 +5,13 @@ import type { ResolvedLink } from '../engine/assemble.ts';
 
 interface Props {
   diagram: Diagram;
-  /** Khóa bộ phận đang được làm nổi. */
+  /** Key of the highlighted part. */
   active?: string | null;
   onActive?: (key: string | null) => void;
   onPick?: (key: string) => void;
-  /** Hiện nhãn số. */
+  /** Show the number tags. */
   tags?: boolean;
-  /** Hiện ghi chú chữ. */
+  /** Show the text notes. */
   notes?: boolean;
   className?: string;
   title?: string;
@@ -79,7 +79,7 @@ function Link({ l }: { l: ResolvedLink }) {
   }
 }
 
-/** Vẽ một sơ đồ lắp ghép. Vị trí các bộ phận do src/engine/assemble.ts tính từ khai báo kết nối. */
+/** Draws an assembly diagram. The positions of the parts are computed by src/engine/assemble.ts from the declared connections. */
 export function DiagramView({ diagram, active, onActive, onPick, tags = true, notes = true, className, title }: Props) {
   const asm = useMemo(() => assemble(diagram), [diagram]);
   const { box } = asm;
@@ -168,7 +168,7 @@ function NoteArrow({
   align: 'start' | 'middle' | 'end';
   length: number;
 }) {
-  // Mũi tên xuất phát từ mép chữ gần đích nhất.
+  // The arrow starts from the edge of the text nearest to its target.
   const left = align === 'end' ? from[0] - length : align === 'middle' ? from[0] - length / 2 : from[0];
   const right = left + length;
   const sx = to[0] < left ? left - 4 : to[0] > right ? right + 4 : Math.max(left, Math.min(right, to[0]));

@@ -41,7 +41,7 @@ export function Level({ level }: { level: 1 | 2 | 3 }) {
   );
 }
 
-/** Tên phụ (thuật ngữ quốc tế) dưới tên chính, chỉ khi ngôn ngữ đang xem có tên phụ. */
+/** Secondary name (the international term) under the main name, only when the language being read has one. */
 function Alt({ text }: { text?: string }) {
   return text ? (
     <span className="en" lang="en">
@@ -67,7 +67,7 @@ export function ApparatusCard({ id, note, showCategory }: { id: string; note?: s
   );
 }
 
-/** Dạng gọn: một dòng, dùng trong danh sách "đi cùng", "nối được với". */
+/** Compact form: one line, used in the "used with" and "connects to" lists. */
 export function ApparatusPill({ id, suffix }: { id: string; suffix?: string }) {
   const { name } = useI18n();
   if (!getApparatus(id)) return null;

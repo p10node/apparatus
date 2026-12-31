@@ -1,7 +1,7 @@
 /**
- * Trang đã build, mở trong trình duyệt dưới đúng tiêu đề của bản triển khai (dist/_headers, dist/_redirects).
- * CI chạy bộ này sau khi build và trước khi triển khai: một Content-Security-Policy chặn nhầm script, một trang
- * hydrate lệch hay một luật chuyển hướng sai thì không có gì được đưa lên.
+ * The built site, opened in a browser under the very headers of the deployment (dist/_headers, dist/_redirects).
+ * CI runs this suite after the build and before deploying: with a Content-Security-Policy that blocks a script, a page
+ * that hydrates with a mismatch or a wrong redirect rule, nothing goes out.
  *
  *   bun run build && bun run test:browser
  */
@@ -18,25 +18,25 @@ beforeAll(async () => {
 });
 afterAll(() => site?.stop());
 
-/** Mỗi loại trang một đại diện. */
+/** One representative of each kind of page. */
 const PAGES = ['/', '/apparatus/', '/apparatus/burette/', '/connections/', '/connections/hose/', '/setups/', '/setups/simple-distillation/', '/safety/'];
 
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
-/** Chờ tới khi tiêu đề trang là `title`: sau một lần chuyển trang trong ứng dụng, URL đổi trước, nội dung vẽ sau. */
+/** Waits until the page title is `title`: after an in-app navigation, the URL changes first and the content renders later. */
 const heading = (page: Page, title: string) => page.waitForFunction((t) => document.querySelector('h1')?.textContent === t, title);
 
-describe('mỗi loại trang, mỗi ngôn ngữ', () => {
+describe('every kind of page, every language', () => {
   test.concurrent.each(LOCALES.flatMap((l) => PAGES.map((p) => localePath(l, p))))('%s', async (address) => {
     await site.tab(async (page) => {
       const said = listen(page);
       expect(await site.open(page, address)).toBe(200);
-      // Không lỗi, không cảnh báo: CSP không chặn gì, React nhận HTML dựng sẵn mà không lệch.
+      // No error, no warning: the CSP blocks nothing, and React takes the prerendered HTML without a mismatch.
       expect(said).toEqual([]);
-      // HTML dựng sẵn đúng trang này, nên main.tsx hydrate chứ không vẽ lại.
+      // The prerendered HTML is this very page, so main.tsx hydrates it and does not render again.
       expect(await page.evaluate(() => document.getElementById('root')?.dataset.route)).toBe(address);
       expect(await page.locator('html').getAttribute('lang')).toBe(LOCALE_INFO[splitLocale(address).locale].tag);
       expect(await page.locator('h1').count()).toBe(1);
-      // Script nhúng (src/boot.ts) đã chạy dưới CSP.
+      // The inline script (src/boot.ts) ran under the CSP.
       expect(await theme(page)).toMatch(/^(light|dark)$/);
       expect(await page.locator(`footer a[href="mailto:${CONTACT_EMAIL}"]`).count()).toBe(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
@@ -44,8 +44,8 @@ describe('mỗi loại trang, mỗi ngôn ngữ', () => {
   });
 });
 
-describe('script khởi động chạy dưới CSP', () => {
-  test.concurrent('máy đặt nền tối thì trang mở ra nền tối; nút chuyển đổi được và ghi nhớ', async () => {
+describe('the boot script runs under the CSP', () => {
+  test.concurrent('a dark-theme machine gets a dark page; the toggle switches it and the choice is remembered', async () => {
     await site.tab(
       async (page) => {
         const said = listen(page);
@@ -61,7 +61,7 @@ describe('script khởi động chạy dưới CSP', () => {
     );
   });
 
-  test.concurrent('đã chọn tiếng Việt thì mở trang chủ trần sẽ sang trang chủ tiếng Việt', async () => {
+  test.concurrent('with Vietnamese chosen, the bare home page goes to the Vietnamese home page', async () => {
     await site.tab(async (page) => {
       await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [LOCALE_PREF_KEY, 'vi']);
       await page.goto(site.url('/'));
@@ -72,8 +72,8 @@ describe('script khởi động chạy dưới CSP', () => {
   });
 });
 
-describe('sau khi ứng dụng nhận trang', () => {
-  test.concurrent('bấm liên kết chuyển trang không tải lại; đổi ngôn ngữ nạp văn bản của ngôn ngữ mới', async () => {
+describe('once the app has taken over the page', () => {
+  test.concurrent('a link navigates without a reload; switching language loads the prose of the new language', async () => {
     await site.tab(async (page) => {
       const said = listen(page);
       await site.open(page, '/');
@@ -81,7 +81,7 @@ describe('sau khi ứng dụng nhận trang', () => {
       await page.locator('.nav a[href="/setups/"]').click();
       await page.waitForURL(site.url('/setups/'));
       await heading(page, MESSAGES.en.setups.title);
-      // Văn bản tiếng Việt là một chunk JS nạp động: script-src phải cho qua.
+      // The Vietnamese prose is a dynamically imported JS chunk: script-src has to let it through.
       await page.locator('.lang select').selectOption('vi');
       await page.waitForURL(site.url('/vi/setups/'));
       await heading(page, MESSAGES.vi.setups.title);
@@ -91,8 +91,8 @@ describe('sau khi ứng dụng nhận trang', () => {
   });
 });
 
-describe('địa chỉ', () => {
-  test.concurrent('địa chỉ lạ: mã 404 thật, trang "không tìm thấy" bằng ngôn ngữ của URL', async () => {
+describe('addresses', () => {
+  test.concurrent('an unknown address: a real 404 status, and the not-found page in the language of the URL', async () => {
     await site.tab(async (page) => {
       expect(await site.open(page, '/vi/khong-co/')).toBe(404);
       await heading(page, MESSAGES.vi.notFound.title('page'));
@@ -101,7 +101,7 @@ describe('địa chỉ', () => {
     });
   });
 
-  test.concurrent('thiếu / ở cuối và tiền tố /en thừa đều được máy chủ chuyển về địa chỉ chuẩn', async () => {
+  test.concurrent('a missing trailing / and a redundant /en prefix are both redirected by the server to the canonical address', async () => {
     await site.tab(async (page) => {
       expect(await site.open(page, '/apparatus/beaker')).toBe(200);
       expect(site.at(page)).toBe('/apparatus/beaker/');
@@ -112,7 +112,7 @@ describe('địa chỉ', () => {
     });
   });
 
-  test('sitemap.xml và robots.txt có mặt, trỏ tới tên miền trong SITE_URL', async () => {
+  test('sitemap.xml and robots.txt exist and point to the domain in SITE_URL', async () => {
     const robots = await (await fetch(site.url('/robots.txt'))).text();
     const sitemapUrl = /^Sitemap: (.+)$/m.exec(robots)?.[1];
     expect(sitemapUrl).toMatch(/^https:\/\/[^/]+\/sitemap\.xml$/);

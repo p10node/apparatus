@@ -1,8 +1,8 @@
 import type { FamilyId, Port, PortKind, SetupLink } from './types.ts';
 
 /**
- * Bảng ghép: cặp loại cổng nào nối được với nhau, và thuộc kiểu nối nào.
- * Đây là nguồn sự thật duy nhất cho mọi phép kiểm tra và mọi gợi ý "nối được với".
+ * The mate table: which pairs of port kinds connect, and under which connection type.
+ * The single source of truth for every check and every "connects to" suggestion.
  */
 export const MATES: { family: FamilyId; a: PortKind; b: PortKind }[] = [
   { family: 'ground-joint', a: 'joint-cone', b: 'joint-socket' },
@@ -41,7 +41,7 @@ export function familyOf(a: PortKind, b: PortKind): FamilyId | null {
   return null;
 }
 
-/** Các loại cổng ghép được với `kind`. */
+/** The port kinds that mate with `kind`. */
 export function matesOf(kind: PortKind): { kind: PortKind; family: FamilyId }[] {
   const out: { kind: PortKind; family: FamilyId }[] = [];
   for (const m of MATES) {
@@ -51,7 +51,7 @@ export function matesOf(kind: PortKind): { kind: PortKind; family: FamilyId }[] 
   return out;
 }
 
-/** Các loại cổng thuộc một kiểu nối. */
+/** The port kinds that belong to one connection type. */
 export function kindsOf(family: FamilyId): PortKind[] {
   const set = new Set<PortKind>();
   for (const m of MATES) {
@@ -64,8 +64,8 @@ export function kindsOf(family: FamilyId): PortKind[] {
 }
 
 /**
- * Mối nối mềm trong sơ đồ (ống, dây, kẹp...) đại diện cho một dụng cụ trung gian.
- * `from` / `to`: loại cổng được phép ở hai đầu.
+ * A flexible link in a diagram (hose, wire, clamp…) stands for an intermediate item of apparatus.
+ * `from` / `to`: the port kinds allowed at each end.
  */
 export const LINK_RULES: Record<
   SetupLink['kind'],
@@ -79,20 +79,20 @@ export const LINK_RULES: Record<
   ray: { family: 'optical', from: [], to: [] },
 };
 
-/** Lớp tương thích: hai cổng đều khai lớp thì lớp phải trùng nhau. */
+/** Fit class: when both ports declare one, the classes must match. */
 export const fitOk = (a: Port, b: Port) => !a.fit || !b.fit || a.fit === b.fit;
 
 export interface Mate {
   family: FamilyId;
-  /** Dụng cụ trung gian nếu là mối nối mềm (ống, dây, kẹp, vòng đỡ). */
+  /** The intermediate apparatus, when the connection is a flexible link (hose, wire, clamp, ring). */
   via?: string;
-  /** Đúng loại cổng nhưng khác cỡ: cần khớp chuyển. */
+  /** The right kinds of port but different sizes: a reducing adapter is needed. */
   sizeMismatch?: boolean;
 }
 
 /**
- * Hai cổng cụ thể có ghép được với nhau không. Xét lần lượt: lớp tương thích, bảng ghép trực tiếp (kèm cỡ),
- * rồi các mối nối mềm qua dụng cụ trung gian. Mọi gợi ý "nối được với" trong giao diện đều đi qua hàm này.
+ * Whether two given ports mate. Checked in order: the fit class, the direct mate table (with sizes),
+ * then flexible links through an intermediate item. Every "connects to" suggestion in the interface goes through this function.
  */
 export function matePorts(a: Port, b: Port): Mate | null {
   if (!fitOk(a, b)) return null;
@@ -104,7 +104,7 @@ export function matePorts(a: Port, b: Port): Mate | null {
     const forward = rule.from.includes(a.kind) && rule.to.includes(b.kind);
     const backward = rule.from.includes(b.kind) && rule.to.includes(a.kind);
     if (!forward && !backward) continue;
-    // Vòng đỡ chỉ nhận cổng "seat" (phễu, phễu chiết, lưới, tam giác sứ), không phải mọi loại đáy.
+    // A ring only takes a "seat" port (funnel, separating funnel, gauze, pipeclay triangle), not every kind of base.
     if (kind === 'ring' && (forward ? b : a).id !== 'seat') continue;
     return { family: rule.family, via: rule.apparatus };
   }

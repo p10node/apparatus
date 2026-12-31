@@ -20,7 +20,7 @@ function PortRow({ selfId, port, index, active, onActive }: { selfId: string; po
   const [all, setAll] = useState(false);
   const partners = useMemo(() => partnersOf(selfId, port), [selfId, port]);
   const mates = matesOf(port.kind);
-  // Gom theo kiểu nối, theo đúng thứ tự ở trang Kiểu nối.
+  // Grouped by connection type, in the order of the Connections page.
   const groups = FAMILIES.map((f) => ({ family: f.id, items: partners.filter((p) => p.family === f.id) })).filter((g) => g.items.length);
   const hidden = groups.reduce((n, g) => n + Math.max(g.items.length - SHOWN, 0), 0);
   return (

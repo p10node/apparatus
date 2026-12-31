@@ -1,4 +1,4 @@
-/* ───────── Khung trang ───────── */
+/* ───────── Page frame ───────── */
 body {
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 28px 28px;
@@ -12,7 +12,7 @@ body {
 .muted { color: var(--muted); }
 em { font-style: normal; font-weight: 600; }
 
-/* ───────── Đầu trang ───────── */
+/* ───────── Header ───────── */
 .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top-in { display: flex; align-items: center; gap: 20px; height: 58px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 600 15px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
@@ -26,8 +26,8 @@ em { font-style: normal; font-weight: 600; }
 .icon-btn:hover { border-color: var(--line-2); }
 .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Ô chọn ngôn ngữ: hiện mã ngắn (EN, VI); ô <select> thật phủ trong suốt lên trên để giữ hành vi gốc
-   của trình duyệt (bàn phím, trình đọc màn hình, danh sách trên điện thoại) với tên đầy đủ của từng ngôn ngữ. */
+/* Language selector: shows the short code (EN, VI); the real <select> lies transparent on top, to keep the browser's
+   native behaviour (keyboard, screen readers, the picker on phones) with the full name of each language. */
 .lang { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; flex: none; color: var(--ink-2); font: 600 12px var(--mono); letter-spacing: 0.06em; }
 .lang:hover { border-color: var(--line-2); color: var(--ink); }
 .lang:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -36,7 +36,7 @@ em { font-style: normal; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .boot { min-height: 100vh; }
 
-/* ───────── Tìm kiếm ───────── */
+/* ───────── Search ───────── */
 .search { position: relative; width: 250px; max-width: 100%; }
 .search input { width: 100%; height: 36px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14.5px; }
 .search input::placeholder { color: var(--muted); }
@@ -55,7 +55,7 @@ em { font-style: normal; font-weight: 600; }
 .search-lg { width: 100%; max-width: 560px; }
 .search-lg input { height: 50px; font-size: 16px; padding-left: 16px; border-radius: 12px; border-color: var(--line-2); box-shadow: var(--shadow); }
 
-/* ───────── Chữ ───────── */
+/* ───────── Text ───────── */
 .eyebrow { font: 600 11.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
 .page { padding-top: 30px; padding-bottom: 72px; }
 .page-head { margin-bottom: 26px; }
@@ -71,7 +71,7 @@ a.more:hover, .tier:hover .more, .safety-strip:hover .more { text-decoration: un
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { color: var(--accent); text-decoration: underline; }
 
-/* ───────── Thẻ, nhãn ───────── */
+/* ───────── Cards, tags ───────── */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; transition: border-color 0.12s, box-shadow 0.12s, transform 0.12s; }
 a.card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
 .chip { display: inline-flex; align-items: center; height: 23px; padding: 0 9px; border-radius: 999px; font: 600 11.5px var(--sans); background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--line); text-decoration: none; white-space: nowrap; }
@@ -120,7 +120,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .s-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 .s-card-meta .level { margin-left: auto; }
 
-/* ───────── Trang chủ ───────── */
+/* ───────── Home page ───────── */
 .hero { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--card) 70%, transparent)); }
 .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; align-items: center; padding-top: 52px; padding-bottom: 52px; }
 .hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.08; }
@@ -152,7 +152,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .safety-strip > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; }
 .safety-strip .more { color: var(--warn); }
 
-/* ───────── Danh mục ───────── */
+/* ───────── Catalog ───────── */
 .catalog { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 30px; align-items: start; }
 .filters { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 20px; max-height: calc(100vh - 92px); overflow: auto; padding-right: 4px; }
 .field { display: flex; flex-direction: column; gap: 5px; }
@@ -178,7 +178,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .empty { padding: 48px 20px; text-align: center; border: 1px dashed var(--line-2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--ink-2); }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 20px; }
 
-/* ───────── Trang chi tiết: khối chung ───────── */
+/* ───────── Detail pages: shared blocks ───────── */
 .sec { margin-top: 38px; }
 .sec > h2 { font-size: 20px; margin-bottom: 12px; }
 .sec-note { color: var(--muted); font-size: 14px; max-width: 80ch; margin-bottom: 14px; }
@@ -218,7 +218,7 @@ ol.list > li::before { content: counter(n); background: none; top: 0; left: 0; w
 .callout.slim { margin-top: 16px; font-size: 14.5px; max-width: 86ch; padding: 12px 16px; }
 .col-side .sec + .sec { margin-top: 16px; }
 
-/* ───────── Trang dụng cụ ───────── */
+/* ───────── Apparatus page ───────── */
 .a-hero { display: grid; grid-template-columns: minmax(230px, 360px) minmax(0, 1fr); gap: 38px; align-items: start; }
 .a-fig { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
 .a-fig svg { width: 100%; height: 300px; display: block; }
@@ -246,7 +246,7 @@ ol.list > li::before { content: counter(n); background: none; top: 0; left: 0; w
 .prev-next a span { font: 400 12px var(--mono); color: var(--muted); }
 .prev-next a:hover strong { color: var(--accent); }
 
-/* ───────── Trang kiểu nối ───────── */
+/* ───────── Connections page ───────── */
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
 .toc a { text-decoration: none; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13.5px; font-weight: 500; }
 .toc a:hover { border-color: var(--accent); color: var(--accent); }
@@ -287,7 +287,7 @@ ol.list > li::before { content: counter(n); background: none; top: 0; left: 0; w
 .family-setups { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
 .family-setups a { color: var(--accent); }
 
-/* ───────── Trang bộ lắp ───────── */
+/* ───────── Setup page ───────── */
 .setup-stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr); gap: 22px; align-items: start; }
 .setup-fig { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 12px; }
 .setup-fig svg { width: 100%; height: auto; max-height: 640px; display: block; }
@@ -313,7 +313,7 @@ table.conn td b { display: block; font-weight: 600; }
 table.conn td span { display: block; font-size: 13px; color: var(--ink-2); }
 table.conn td a { color: var(--accent); font-weight: 600; text-decoration: none; }
 
-/* ───────── Trang an toàn ───────── */
+/* ───────── Safety page ───────── */
 .hazards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
 .hazard { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .hazard h3 { font-size: 17px; }
@@ -327,18 +327,18 @@ table.conn td a { color: var(--accent); font-weight: 600; text-decoration: none;
 .incident h4.warn { color: var(--warn); }
 .incident h4.warn + .list > li::before { background: var(--warn); }
 
-/* ───────── Chân trang ───────── */
+/* ───────── Footer ───────── */
 .foot { border-top: 1px solid var(--line); background: var(--paper-2); margin-top: 20px; }
 .foot-in { padding-top: 24px; padding-bottom: 30px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .foot-note { color: var(--muted); font-size: 13px; max-width: 90ch; }
 .foot-note a { color: var(--accent); }
 
-/* ───────── Chấm cổng trên hình ───────── */
+/* ───────── Port dots on drawings ───────── */
 .port-dot circle { fill: var(--accent); stroke: var(--card); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .port-dot text { font: 600 7px var(--mono); fill: var(--accent-ink); }
 .port-dot.on circle { fill: var(--warn); }
 
-/* ───────── Màn hình hẹp ───────── */
+/* ───────── Narrow screens ───────── */
 @media (max-width: 980px) {
   .hero-in, .cols, .a-hero, .family-body, .setup-stage, .catalog { grid-template-columns: minmax(0, 1fr); }
   .hero-in { padding-top: 34px; padding-bottom: 34px; gap: 28px; }
@@ -362,7 +362,7 @@ table.conn td a { color: var(--accent); font-weight: 600; text-decoration: none;
   .grid-apparatus { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
-/* ───────── In ───────── */
+/* ───────── Print ───────── */
 @media print {
   body { background: #fff; font-size: 11.5pt; }
   .top, .foot, .filters, .prev-next, .skip, .search, .family-more, .toc { display: none !important; }

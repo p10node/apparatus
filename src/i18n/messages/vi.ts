@@ -1,4 +1,4 @@
-/** Chữ giao diện tiếng Việt. Phải khớp kiểu `Messages` của bản tiếng Anh. */
+/** The Vietnamese interface text. Must match the `Messages` type of the English edition. */
 import type { Messages } from './en.ts';
 
 const lower = (s: string) => s.toLocaleLowerCase('vi');

@@ -4,7 +4,7 @@ import { defineConfig, loadEnv, type Plugin, type ResolvedConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { bootScript } from './src/boot.ts';
 
-/** Nhúng script khởi động (giao diện sáng / tối, ngôn ngữ đã chọn) vào đầu <head> của mọi trang. */
+/** Inlines the boot script (light / dark theme, chosen language) at the top of <head> on every page. */
 function boot(): Plugin {
   let base = '/';
   return {
@@ -20,12 +20,12 @@ function boot(): Plugin {
 }
 
 /**
- * Sau khi build xong, chạy lần lượt hai bước bằng Bun (để đọc thẳng mã nguồn TSX), với cấu hình đã phân giải:
- *   1. scripts/prerender.tsx: dựng sẵn HTML cho mọi trang của mọi ngôn ngữ. Nhờ vậy dist/ đặt được lên bất kỳ
- *      máy chủ tĩnh nào, mỗi URL có tệp HTML riêng với tiêu đề, mô tả, hreflang đúng ngôn ngữ, và trang hiện ra
- *      trước khi JavaScript tải xong.
- *   2. scripts/pages-files.ts: ghi dist/_headers và dist/_redirects cho Cloudflare Pages. Bước này băm đoạn
- *      script nhúng trong các trang vừa dựng để đưa vào Content-Security-Policy, nên phải chạy sau bước 1.
+ * After the build, runs two steps in turn with Bun (so that they read the TSX sources directly), with the resolved configuration:
+ *   1. scripts/prerender.tsx: prerenders the HTML of every page in every language. That lets dist/ go on any
+ *      static host: each URL has its own HTML file with its title, description and hreflang in the right language,
+ *      and the page shows before the JavaScript has loaded.
+ *   2. scripts/pages-files.ts: writes dist/_headers and dist/_redirects for Cloudflare Pages. This step hashes the
+ *      inline script of the pages just rendered for the Content-Security-Policy, so it has to run after step 1.
  */
 function afterBuild(siteUrl: string): Plugin {
   let cfg: ResolvedConfig;
@@ -48,29 +48,29 @@ function afterBuild(siteUrl: string): Plugin {
             SITE_URL: siteUrl,
           },
         });
-        if (r.status !== 0) throw new Error(`Bước sau build thất bại (${script}).`);
+        if (r.status !== 0) throw new Error(`Post-build step failed (${script}).`);
       }
     },
   };
 }
 
-/** Đọc một cổng từ .env; thiếu hoặc sai thì dừng ngay thay vì lặng lẽ dùng cổng mặc định. */
+/** Reads a port from .env; if it is missing or wrong, stops at once instead of silently using a default port. */
 function port(env: Record<string, string>, name: string): number {
   const v = Number(env[name]);
-  if (!Number.isInteger(v) || v < 1024 || v > 65535) throw new Error(`${name} trong .env phải là số cổng 1024–65535, đang là "${env[name] ?? ''}".`);
+  if (!Number.isInteger(v) || v < 1024 || v > 65535) throw new Error(`${name} in .env must be a port number, 1024–65535; it is "${env[name] ?? ''}".`);
   return v;
 }
 
-/** BASE_PATH luôn có / ở hai đầu: '' → '/', 'apparatus' → '/apparatus/'. */
+/** BASE_PATH always has a / at both ends: '' → '/', 'apparatus' → '/apparatus/'. */
 const basePath = (v: string | undefined) => `/${(v ?? '').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
 
 export default defineConfig(({ mode }) => {
-  // Mọi cấu hình chạy và triển khai nằm ở .env (và .env.local để ghi đè trên máy mình).
+  // All run and deployment configuration lives in .env (with .env.local for overrides on your own machine).
   const env = loadEnv(mode, process.cwd(), '');
   return {
     base: basePath(env.BASE_PATH),
     plugins: [react(), boot(), afterBuild((env.SITE_URL ?? '').replace(/\/+$/, ''))],
-    // Bảng tên tệp sau build: bước dựng sẵn dùng để chèn <link rel="modulepreload"> cho văn bản của từng ngôn ngữ.
+    // The build manifest: the prerender step uses it to insert <link rel="modulepreload"> for the prose of each language.
     build: { manifest: true },
     server: { port: port(env, 'DEV_PORT'), strictPort: true },
     preview: { port: port(env, 'PREVIEW_PORT'), strictPort: true },

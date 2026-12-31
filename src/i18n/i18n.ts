@@ -1,6 +1,6 @@
 /**
- * Đối tượng i18n thuần (không React): ghép ngôn ngữ, chữ giao diện, tên và văn bản đã nạp.
- * Dùng trong React qua useI18n() (src/i18n/context.tsx) và dùng thẳng trong test.
+ * The plain i18n object (no React): joins a language, its interface text, the names and the loaded prose.
+ * Used in React through useI18n() (src/i18n/context.tsx) and directly in tests.
  */
 import type { FamilyDef, FamilyId, SetupDef } from '../data/types.ts';
 import { NAMES } from '../content/index.ts';
@@ -11,26 +11,26 @@ import { MESSAGES, type Messages } from './messages/index.ts';
 
 export interface I18n {
   locale: Locale;
-  /** Thẻ BCP 47, cho Intl và localeCompare. */
+  /** BCP 47 tag, for Intl and localeCompare. */
   tag: string;
   m: Messages;
   names: Names;
   prose: Prose;
-  /** Tên dụng cụ. */
+  /** Name of an item of apparatus. */
   name(id: string): string;
-  /** Tên phụ của dụng cụ (thuật ngữ quốc tế), nếu ngôn ngữ này hiện tên phụ. */
+  /** Secondary name of an item (the international term), if this language shows one. */
   alt(id: string): string | undefined;
-  /** Nhãn một cổng của dụng cụ. */
+  /** Label of one port of an item. */
   port(apparatusId: string, portId: string): string;
   setupName(id: string): string;
   setupAlt(id: string): string | undefined;
   familyName(id: FamilyId): string;
   familyAlt(id: FamilyId): string | undefined;
-  /** Gắn tiền tố ngôn ngữ vào một đường dẫn nội bộ. */
+  /** Prefixes an internal path with the language. */
   path(to: string): string;
   setup(def: SetupDef): SetupView;
   family(def: FamilyDef): FamilyView;
-  /** Viết thường theo quy tắc của ngôn ngữ. */
+  /** Lowercases by the rules of the language. */
   lower(s: string): string;
 }
 

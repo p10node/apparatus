@@ -1,8 +1,8 @@
 /**
- * Chữ giao diện tiếng Anh. Đây là bản tham chiếu: kiểu `Messages` lấy từ đây, nên bản dịch nào thiếu khóa
- * hoặc sai chữ ký hàm thì không biên dịch được.
+ * The English interface text. This is the reference: the `Messages` type is derived from it, so a translation with a missing key
+ * or a wrong function signature does not compile.
  *
- * Chuỗi có thể chứa *nhấn mạnh* (xem components/Rich.tsx). Số đếm đi qua hàm để mỗi ngôn ngữ tự lo số nhiều.
+ * Strings may contain *emphasis* (see components/Rich.tsx). Counts go through functions, so that each language handles its own plurals.
  */
 import type { Category, Domain, Fit, PortKind } from '../../data/types.ts';
 
@@ -28,7 +28,7 @@ export const en = {
       `an atlas of scientific apparatus: ${n_(a, 'item', 'items')} of apparatus, ${n_(f, 'connection type', 'connection types')}, ${n_(s, 'example setup', 'example setups')}.`,
     footNote:
       "Reference material for learning and preparing experiments. It does not replace your laboratory's safety rules, safety data sheets (SDS) or supervision by qualified staff.",
-    /** `{email}` là chỗ đặt địa chỉ liên hệ (một liên kết mailto); mỗi ngôn ngữ đặt nó ở đâu trong câu cũng được. */
+    /** `{email}` is where the contact address goes (a mailto link); each language may put it anywhere in the sentence. */
     contact: 'Found a mistake, or have a suggestion? Write to {email}.',
   },
 

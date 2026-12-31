@@ -1,79 +1,79 @@
 /**
- * Mô hình dữ liệu của Apparatus.
+ * The data model of Apparatus.
  *
- * Ba tầng, từ nhỏ đến lớn:
- *   1. Dụng cụ (Apparatus)   — "nguyên tử": một món đồ, có các CỔNG (port) để nối với món khác.
- *   2. Kiểu nối (Family)     — "liên kết": luật ghép giữa hai loại cổng (khớp nhám, ống mềm, nút, kẹp...).
- *   3. Bộ lắp (Setup)        — "phân tử": nhiều dụng cụ nối với nhau thành một hệ thí nghiệm.
+ * Three layers, from small to large:
+ *   1. Apparatus   the "atom": one item, with PORTS that connect it to other items.
+ *   2. Family      the "bond": the rule for mating two kinds of port (ground joint, hose, stopper, clamp…).
+ *   3. Setup       the "molecule": several items connected into one experimental rig.
  *
- * Cấu trúc (id, cổng, kết nối) tách hẳn khỏi phần chữ (src/content/<locale>) để:
- *   - kiểm tra tự động được (tests/unit/integrity.test.ts),
- *   - thêm ngôn ngữ mới mà không đụng tới cấu trúc.
+ * Structure (ids, ports, connections) is kept apart from text (src/content/<locale>), so that
+ *   - it can be checked automatically (tests/unit/integrity.test.ts),
+ *   - a language can be added without touching the structure.
  */
 
 export type Domain = 'chemistry' | 'physics' | 'biology' | 'general';
 
 export type Category =
-  | 'container' // Bình chứa & phản ứng
-  | 'volumetric' // Đo thể tích
-  | 'separation' // Lọc, chiết, chưng cất
-  | 'joint' // Khớp nối & phụ kiện
-  | 'gas' // Điều chế & xử lý khí
-  | 'heating' // Gia nhiệt
-  | 'support' // Giá đỡ & kẹp
-  | 'tool' // Dụng cụ thao tác
-  | 'measurement' // Đo lường
-  | 'electricity' // Điện & từ
-  | 'mechanics' // Cơ học
-  | 'optics' // Quang học
-  | 'thermal' // Nhiệt & âm
-  | 'biology' // Sinh học & hiển vi
-  | 'equipment' // Thiết bị máy
-  | 'safety'; // An toàn
+  | 'container' // Vessels & reaction flasks
+  | 'volumetric' // Volumetric glassware
+  | 'separation' // Filtration, extraction & distillation
+  | 'joint' // Joints & adapters
+  | 'gas' // Gas preparation & handling
+  | 'heating' // Heating
+  | 'support' // Supports & clamps
+  | 'tool' // Hand tools
+  | 'measurement' // Measurement
+  | 'electricity' // Electricity & magnetism
+  | 'mechanics' // Mechanics
+  | 'optics' // Optics
+  | 'thermal' // Heat & sound
+  | 'biology' // Biology & microscopy
+  | 'equipment' // Equipment
+  | 'safety'; // Safety
 
 /**
- * Loại cổng. Hai cổng nối được với nhau khi cặp (loại A, loại B) nằm trong bảng MATES
- * (src/data/connections.ts). Đây là "ngữ pháp" của mọi phép lắp ghép.
+ * Kind of port. Two ports connect when the pair (kind A, kind B) is in the MATES table
+ * (src/data/mates.ts). This is the "grammar" of every assembly.
  */
 export type PortKind =
-  // Khớp nhám (ground-glass joint)
-  | 'joint-cone' // khớp dương (côn, đực)
-  | 'joint-socket' // khớp âm (ổ, cái)
-  // Ống mềm
-  | 'hose-barb' // đầu khấc (ô-liu) để lồng ống mềm
-  | 'tube-end' // đầu ống thủy tinh trơn
-  | 'tubing' // đầu ống cao su / silicone
-  // Nút
-  | 'neck' // cổ trơn (nhận nút, cũng là miệng rót)
-  | 'stopper' // thân nút cao su / bấc
-  | 'bore' // lỗ xuyên nút
-  | 'stem' // thân ống / cuống xuyên qua lỗ nút
-  // Rót & nhúng (không kín)
-  | 'mouth' // miệng hở
-  | 'outlet' // mỏ rót, đầu nhỏ giọt, cuống phễu
-  | 'probe' // đầu dò nhúng vào chất lỏng
-  // Giá & kẹp
-  | 'rod' // trụ giá
-  | 'boss' // khớp nối chữ thập bắt vào trụ
-  | 'jaw' // càng kẹp
-  | 'grip' // vùng được phép kẹp trên dụng cụ
-  // Đỡ & nung
-  | 'base' // đáy dụng cụ
-  | 'surface' // mặt đỡ
-  | 'heat-source' // ngọn lửa / nguồn nhiệt
-  | 'heat-target' // vị trí nhận nhiệt
-  // Điện
-  | 'terminal' // cọc đấu / ổ cắm 4 mm
-  | 'lead' // đầu dây (chốt chuối, kẹp cá sấu)
-  // Quang
-  | 'rail' // ray băng quang học
-  | 'rider' // con trượt
-  // Treo
-  | 'hook' // móc
-  | 'eye' // khuyên / vòng treo
-  // Hiển vi
-  | 'stage' // bàn soi
-  | 'slide'; // tiêu bản
+  // Ground-glass joint
+  | 'joint-cone' // cone (male)
+  | 'joint-socket' // socket (female)
+  // Hose
+  | 'hose-barb' // ridged barb (olive) that tubing is pushed onto
+  | 'tube-end' // plain end of a glass tube
+  | 'tubing' // end of a rubber / silicone tube
+  // Stopper
+  | 'neck' // plain neck (takes a stopper; also the opening for pouring in)
+  | 'stopper' // body of a rubber / cork stopper
+  | 'bore' // hole through a stopper
+  | 'stem' // tube or stem that passes through a stopper bore
+  // Pouring & dipping (not sealed)
+  | 'mouth' // open mouth
+  | 'outlet' // pouring spout, dropper tip, funnel stem
+  | 'probe' // probe dipped into a liquid
+  // Stands & clamps
+  | 'rod' // stand rod
+  | 'boss' // boss head that fixes to the rod
+  | 'jaw' // clamp jaws
+  | 'grip' // zone of an item that may be clamped
+  // Resting & heating
+  | 'base' // base of an item
+  | 'surface' // support surface
+  | 'heat-source' // flame / heat source
+  | 'heat-target' // where the heat is applied
+  // Electricity
+  | 'terminal' // terminal / 4 mm socket
+  | 'lead' // lead end (banana plug, crocodile clip)
+  // Optics
+  | 'rail' // optical bench rail
+  | 'rider' // rider
+  // Hanging
+  | 'hook' // hook
+  | 'eye' // eye / loop
+  // Microscopy
+  | 'stage' // stage
+  | 'slide'; // slide
 
 export type FamilyId =
   | 'ground-joint'
@@ -88,85 +88,85 @@ export type FamilyId =
   | 'microscopy';
 
 export interface Port {
-  /** Trùng với tên anchor trong glyph của dụng cụ. */
+  /** Same as the name of the anchor in the item's glyph. */
   id: string;
   kind: PortKind;
-  /** Cỡ, ví dụ '24/29' cho khớp nhám. Hai cổng đều có cỡ thì cỡ phải bằng nhau. */
+  /** Size, e.g. '24/29' for a ground joint. When both ports have a size, the sizes must be equal. */
   size?: string;
   /**
-   * Lớp tương thích: phân biệt các cổng cùng loại nhưng không dùng lẫn cho nhau
-   * (nhánh nước làm mát với nhánh dẫn khí; càng kẹp ống nghiệm với thân sinh hàn).
-   * Hai cổng đều khai lớp thì lớp phải trùng nhau; cổng không khai lớp là cổng vạn năng.
+   * Fit class: tells apart ports of the same kind that are not interchangeable
+   * (a cooling-water arm and a gas arm; the jaws of a test-tube holder and the body of a condenser).
+   * When both ports declare a class, the classes must match; a port without a class fits any.
    */
   fit?: Fit;
 }
 
 export type Fit =
-  | 'coolant' // nước làm mát
-  | 'gas' // đường khí và chân không
-  | 'fuel' // khí đốt
-  | 'pipette' // đầu hút của pipet
-  | 'neck' // cổ bình
-  | 'tube' // thân ống: buret, cột, sinh hàn
-  | 'test-tube' // ống nghiệm
-  | 'crucible' // chén nung
-  | 'flat' // đáy phẳng và mặt đỡ phẳng
-  | 'round' // đáy tròn và chỗ đỡ lõm (bếp bọc, vòng đỡ bình cầu)
-  | 'ring' // thân phễu tựa lên vòng đỡ
-  | 'track'; // bánh xe trên máng
+  | 'coolant' // cooling water
+  | 'gas' // gas and vacuum lines
+  | 'fuel' // fuel gas
+  | 'pipette' // suction end of a pipette
+  | 'neck' // flask neck
+  | 'tube' // tube body: burette, column, condenser
+  | 'test-tube' // test tube
+  | 'crucible' // crucible
+  | 'flat' // flat base and flat support surface
+  | 'round' // round bottom and a cupped support (heating mantle, flask ring)
+  | 'ring' // funnel body resting on a ring
+  | 'track'; // wheels on a runway
 
-/** Phần cấu trúc của một dụng cụ. Không có chữ: tên, nhãn cổng và mô tả nằm ở src/content/<locale>/. */
+/** The structural part of an item of apparatus. No text: names, port labels and descriptions live in src/content/<locale>/. */
 export interface ApparatusDef {
   domains: Domain[];
   category: Category;
   ports: Port[];
 }
 
-// ───────────────────────────── Bộ lắp (Setup) ─────────────────────────────
+// ───────────────────────────── Setup ─────────────────────────────
 
-/** Tham số hình vẽ tùy chọn của glyph. */
+/** Optional drawing parameters of a glyph. */
 export interface GlyphProps {
-  /** Mức chất lỏng 0..1. */
+  /** Liquid level, 0..1. */
   level?: number;
-  /** Tông màu chất lỏng. */
+  /** Colour of the liquid. */
   tone?: 'water' | 'amber' | 'pink' | 'green' | 'violet' | 'brown' | 'clear';
-  /** Bật lửa / bật đèn / đang hoạt động. */
+  /** Flame lit / lamp on / running. */
   on?: boolean;
-  /** Biến thể hình vẽ, tùy glyph. */
+  /** Drawing variant, specific to the glyph. */
   variant?: string;
 }
 
-/** Tham chiếu tới một anchor: 'khóaBộPhận.tênAnchor'. */
+/** Reference to an anchor: 'partKey.anchorName'. */
 export type Ref = `${string}.${string}`;
 
 export interface SetupPart {
-  /** Khóa duy nhất trong sơ đồ. */
+  /** Unique key within the diagram. */
   key: string;
   apparatus: string;
-  /** Đặt tự do: tọa độ góc trên-trái của glyph trong hệ tọa độ sơ đồ. */
+  /** Free placement: coordinates of the glyph's top-left corner, in diagram coordinates. */
   at?: [number, number];
-  /** Góc quay (độ, chiều kim đồng hồ) khi đặt tự do. */
+  /** Rotation (degrees, clockwise) of a freely placed part. */
   rot?: number;
-  /** Lật gương theo phương ngang. */
+  /** Mirror horizontally. */
   flip?: boolean;
   /**
-   * Nối cứng: đặt bộ phận sao cho anchor `port` trùng anchor đích `to` và hai hướng đối nhau.
-   * `gap` lùi ra dọc hướng đích; `slide` trượt vuông góc với hướng đích.
+   * Rigid attachment: places the part so that its anchor `port` coincides with the target anchor `to`, the two facing each other.
+   * `gap` backs off along the target's direction; `slide` shifts at right angles to it.
    */
   attach?: { port: string; to: Ref; gap?: number; slide?: number; turn?: number };
   props?: GlyphProps;
-  /** Vai trò của bộ phận trong bộ lắp này. Điền từ bản ngôn ngữ (localizeDiagram), không viết trong cấu trúc. */
+  /** The part's role in this setup. Filled in from the language's text (localizeDiagram), never written in the structure. */
   role?: string;
-  /** Dời nhãn số so với vị trí mặc định. */
+  /** Offset of the number tag from its default position. */
   tag?: [number, number];
-  /** Không đánh số, không đưa vào chú giải (chi tiết phụ). */
+  /** Not numbered and left out of the legend (a minor part). */
   silent?: boolean;
 }
 
 /**
- * Đầu mối nối: một cổng ("khóa.cổng"), hoặc một điểm tự do trên sơ đồ.
- * Điểm tự do có thể khai `port` để nói nó đại diện cho cổng nào về mặt lắp ghép
- * (ví dụ đầu dây treo buộc vào trụ giá qua kẹp): hình vẽ dùng `at`, bảng mối nối dùng `port`.
+ * One end of a link: a port ("key.port"), or a free point on the diagram.
+ * A free point may declare `port` to say which port it stands for in the assembly
+ * (e.g. the end of a string tied to a stand rod through a clamp): the drawing uses `at`, the connection table uses `port`.
  */
 export type LinkEnd = Ref | { at: [number, number]; dir?: number; port?: Ref };
 
@@ -174,27 +174,27 @@ export interface SetupLink {
   kind: 'hose' | 'wire' | 'clamp' | 'ring' | 'string' | 'ray';
   from: LinkEnd;
   to: LinkEnd;
-  /** Điểm trung gian (tọa độ sơ đồ). */
+  /** Intermediate points (diagram coordinates). */
   via?: [number, number][];
-  /** Dây điện: 'u' đi vòng theo hướng cọc với độ sâu `depth`; 'hv'/'vh' bẻ góc vuông. */
+  /** Wires: 'u' leaves along the terminal's direction for `depth`, then joins the two ends; 'hv' / 'vh' make one right-angle bend. */
   route?: 'u' | 'hv' | 'vh' | 'straight';
   depth?: number;
   tone?: 'red' | 'black' | 'blue' | 'accent';
-  /** Dụng cụ mà đường nối này đại diện (mặc định theo kind). */
+  /** The apparatus this link stands for (by default, the one for its kind). */
   apparatus?: string;
-  /** Ghi chú hiển thị trong bảng kết nối. Điền từ bản ngôn ngữ. */
+  /** Note shown in the connection table. Filled in from the language's text. */
   note?: string;
   dashed?: boolean;
-  /** Chấm nối (mối nối chữ T giữa các dây), tọa độ sơ đồ. */
+  /** Junction dots (T-joints between wires), in diagram coordinates. */
   dots?: [number, number][];
 }
 
 export interface SetupNote {
   at: [number, number];
-  /** Chữ của ghi chú. Điền từ bản ngôn ngữ theo thứ tự ghi chú trong sơ đồ. */
+  /** Text of the note. Filled in from the language's text, in the order of the notes in the diagram. */
   text?: string;
   align?: 'start' | 'middle' | 'end';
-  /** Vẽ mũi tên từ nhãn tới điểm này. */
+  /** Draw an arrow from the label to this point. */
   arrowTo?: [number, number];
 }
 
@@ -202,11 +202,11 @@ export interface Diagram {
   parts: SetupPart[];
   links?: SetupLink[];
   notes?: SetupNote[];
-  /** Vẽ mặt bàn tại tung độ này. */
+  /** Draw the bench top at this y. */
   bench?: number;
 }
 
-/** Phần cấu trúc của một bộ lắp. Chữ nằm ở src/content/<locale>/setups.ts. */
+/** The structural part of a setup. Its text lives in src/content/<locale>/setups.ts. */
 export interface SetupDef {
   id: string;
   domains: Domain[];
@@ -215,7 +215,7 @@ export interface SetupDef {
   related?: string[];
 }
 
-/** Kiểu nối: một họ luật ghép giữa các loại cổng. Phần cấu trúc chỉ là sơ đồ minh họa. */
+/** Connection type: a family of mating rules between kinds of port. The structural part is only the demo diagram. */
 export interface FamilyDef {
   id: FamilyId;
   demo: Diagram;

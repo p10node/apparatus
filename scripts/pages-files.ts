@@ -1,15 +1,15 @@
 /**
- * Ghi hai tệp mà Cloudflare Pages đọc ở gốc thư mục triển khai. Chạy sau bước dựng sẵn HTML
- * (plugin apparatus:after-build trong vite.config.ts gọi tệp này, cùng cấu hình với scripts/prerender.tsx).
+ * Writes the two files Cloudflare Pages reads at the root of the deployed folder. Runs after the prerender step
+ * (the apparatus:after-build plugin in vite.config.ts runs this file, with the same configuration as scripts/prerender.tsx).
  *
- *   dist/_headers    tiêu đề bảo mật, Content-Security-Policy và bộ nhớ đệm cho mọi phản hồi tĩnh
- *   dist/_redirects  /en/… (cách viết thừa của ngôn ngữ mặc định) → đường dẫn không tiền tố, bằng 301 thật
+ *   dist/_headers    security headers, Content-Security-Policy and caching for every static response
+ *   dist/_redirects  /en/… (a redundant spelling of the default language) → the unprefixed path, with a real 301
  *
- * Mỗi trang có đúng một <script> nhúng: src/boot.ts, đặt nền sáng / tối trước lần vẽ đầu. CSP cho phép nó
- * bằng sha256 thay vì 'unsafe-inline'. Mã băm lấy từ chính các trang vừa dựng, không chép tay, nên sửa đoạn
- * script đó không thể để lại một mã băm cũ làm nền tối lặng lẽ hỏng.
+ * Every page has exactly one inline <script>: src/boot.ts, which sets the light / dark theme before the first paint. The CSP
+ * allows it by its sha256 instead of 'unsafe-inline'. The hash is taken from the pages just rendered, never copied by hand,
+ * so editing that script cannot leave a stale hash behind that silently breaks the dark theme.
  *
- * Máy chủ tĩnh khác bỏ qua hai tệp này; ở đó muốn có cùng tiêu đề thì chép nội dung _headers sang cấu hình của nó.
+ * Other static hosts ignore both files; to get the same headers there, copy the content of _headers into the configuration of the host.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,14 +18,14 @@ import { Glob } from 'bun';
 import { DEFAULT_LOCALE } from '../src/i18n/locales.ts';
 
 const OUT = process.env.PRERENDER_OUT ?? 'dist';
-/** Thư mục gốc khi triển khai, bỏ / ở cuối: '' khi BASE_PATH=/, '/apparatus' khi BASE_PATH=/apparatus/. */
+/** The base path of the deployment without its trailing /: '' when BASE_PATH=/, '/apparatus' when BASE_PATH=/apparatus/. */
 const ROOT = (process.env.PRERENDER_BASE ?? '/').replace(/\/+$/, '');
-if (!existsSync(join(OUT, '404.html'))) throw new Error(`pages-files: thiếu ${join(OUT, '404.html')}; bước dựng sẵn HTML chưa chạy. Chạy: bun run build`);
+if (!existsSync(join(OUT, '404.html'))) throw new Error(`pages-files: ${join(OUT, '404.html')} is missing; the prerender step has not run. Run: bun run build`);
 
 // ── _headers ───────────────────────────────────────────────────────────
 
-// Chỉ tính script nhúng chạy được: script có src đã thuộc 'self', còn khối dữ liệu JSON không phải mã nên
-// CSP không xét. Trình duyệt băm đúng phần chữ của thẻ như máy chủ gửi về, nên ở đây không cắt gọt gì.
+// Only inline scripts that run are counted: a script with src is already covered by 'self', and a JSON data block is not code,
+// so the CSP does not consider it. The browser hashes the exact text of the element as the server sends it, so nothing is trimmed here.
 const hashes = new Set<string>();
 for (const file of new Glob('**/*.html').scanSync({ cwd: OUT })) {
   const html = readFileSync(join(OUT, file), 'utf8');
@@ -34,17 +34,17 @@ for (const file of new Glob('**/*.html').scanSync({ cwd: OUT })) {
     hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
   }
 }
-if (!hashes.size) throw new Error('pages-files: không thấy script nhúng nào trong HTML đã dựng (src/boot.ts phải có mặt ở mọi trang).');
+if (!hashes.size) throw new Error('pages-files: no inline script found in the rendered HTML (src/boot.ts must be on every page).');
 
 /**
- * Mọi thứ trang được phép tải:
+ * Everything the site is allowed to load:
  *
- *   script-src   gói JS của trang (gồm chunk văn bản của từng ngôn ngữ) và đoạn script nhúng ở trên.
- *   style-src    stylesheet của trang. React đặt style qua CSSOM, thứ CSP không chặn, nên không cần
- *                'unsafe-inline'; HTML dựng sẵn không có thuộc tính style nào.
- *   img-src      chỉ tệp của trang (favicon). Hình dụng cụ là SVG vẽ thẳng trong trang, không phải ảnh.
- *   font-src     phông tự lưu (fontsource); data: cho các tập con nhỏ mà Vite có thể nhúng vào CSS.
- *   connect-src  chỉ chính trang. Không gọi API ngoài nào.
+ *   script-src   the JS bundle of the site (including the prose chunk of each language) and the inline script above.
+ *   style-src    the stylesheet of the site. React sets styles through the CSSOM, which the CSP does not block, so there is
+ *                no need for 'unsafe-inline'; the prerendered HTML has no style attribute.
+ *   img-src      only the site's own files (the favicon). The drawings of apparatus are SVG drawn in the page, not images.
+ *   font-src     self-hosted fonts (fontsource); data: for the small subsets Vite may inline into the CSS.
+ *   connect-src  only the site itself. No outside API is called.
  */
 const csp = [
   "default-src 'self'",
@@ -59,14 +59,14 @@ const csp = [
   "connect-src 'self'",
 ].join('; ');
 
-// Trang không dùng tính năng nào dưới đây: tắt cho trang và cho mọi thứ nó nhúng.
+// The site uses none of the features below: switched off for the site and for anything it embeds.
 const permissions =
   'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()';
 
-// Pages nối giá trị của cùng một tiêu đề do hai luật khớp đặt ra bằng dấu phẩy, nên Cache-Control chỉ đặt cho
-// /assets/*. HTML giữ mặc định của Pages (max-age=0, must-revalidate): trang gọi tên các tệp có mã băm, nên
-// phải hỏi lại máy chủ ở mỗi lần mở.
-const headers = `# Do scripts/pages-files.ts ghi lúc build. Không sửa tay: sửa script rồi build lại.
+// Pages joins the values of one header set by two matching rules with a comma, so Cache-Control is set only for
+// /assets/*. HTML keeps the default of Pages (max-age=0, must-revalidate): pages name hashed files, so
+// they have to be revalidated on every visit.
+const headers = `# Written by scripts/pages-files.ts at build time. Do not edit by hand: change the script and build again.
 
 ${ROOT}/*
   X-Content-Type-Options: nosniff
@@ -75,12 +75,12 @@ ${ROOT}/*
   Permissions-Policy: ${permissions}
   Content-Security-Policy: ${csp}
 
-# Vite gắn mã băm nội dung vào tên mọi tệp dưới /assets/ (JS, CSS, phông, văn bản từng ngôn ngữ):
-# nội dung mới là URL mới, nên giữ được một năm.
+# Vite puts a content hash in the name of every file under /assets/ (JS, CSS, fonts, the prose of each language):
+# new content is a new URL, so they can be kept for a year.
 ${ROOT}/assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Các địa chỉ *.pages.dev là bản sao của tên miền chính: không cho máy tìm kiếm lập chỉ mục.
+# The *.pages.dev addresses are copies of the main domain: keep search engines from indexing them.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 
@@ -88,23 +88,23 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 `;
 
-// Giới hạn của Pages: mỗi dòng trong _headers dài tối đa 2000 ký tự.
+// The limit of Pages: a line in _headers is at most 2000 characters long.
 const long = headers.split('\n').find((line) => line.length > 2000);
-if (long) throw new Error(`pages-files: một dòng dài ${long.length} ký tự, Cloudflare Pages nhận tối đa 2000: ${long.slice(0, 80)}…`);
+if (long) throw new Error(`pages-files: a line is ${long.length} characters long, Cloudflare Pages takes at most 2000: ${long.slice(0, 80)}…`);
 
 writeFileSync(join(OUT, '_headers'), headers);
 
 // ── _redirects ─────────────────────────────────────────────────────────
 
-// Ngôn ngữ mặc định không có tiền tố, nên /en/… là địa chỉ thứ hai của cùng một trang. Trong trình duyệt,
-// StripDefault (src/App.tsx) đã chuyển về địa chỉ chuẩn; ở đây máy chủ trả 301 thật, để máy tìm kiếm và
-// liên kết cũ không dừng ở một trang 404.
+// The default language has no prefix, so /en/… is a second address of the same page. In the browser,
+// StripDefault (src/App.tsx) already goes to the canonical address; here the server answers with a real 301, so that
+// search engines and old links do not end at a 404 page.
 const redirects = [
-  '# Do scripts/pages-files.ts ghi lúc build. Tiền tố thừa của ngôn ngữ mặc định → địa chỉ chuẩn.',
+  '# Written by scripts/pages-files.ts at build time. Redundant prefix of the default language → the canonical address.',
   `${ROOT}/${DEFAULT_LOCALE} ${ROOT}/ 301`,
   `${ROOT}/${DEFAULT_LOCALE}/* ${ROOT}/:splat 301`,
   '',
 ].join('\n');
 writeFileSync(join(OUT, '_redirects'), redirects);
 
-console.log(`pages-files: _headers (${hashes.size} mã băm script nhúng trong CSP), _redirects (${redirects.split('\n').length - 2} luật).`);
+console.log(`pages-files: _headers (${hashes.size} inline script hashes in the CSP), _redirects (${redirects.split('\n').length - 2} rules).`);

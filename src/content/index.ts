@@ -1,10 +1,10 @@
 /**
- * Điểm truy cập duy nhất tới văn bản theo ngôn ngữ.
+ * The single entry point to the per-language text.
  *
- *   NAMES      nạp ngay, mọi ngôn ngữ: tên dụng cụ, tên khác, nhãn cổng, tên bộ lắp, tên kiểu nối.
- *              Nhỏ (vài chục KB) và cần cho tìm kiếm chéo ngôn ngữ, tên phụ (thuật ngữ quốc tế).
- *   loadProse  nạp khi cần, từng ngôn ngữ một (một chunk riêng mỗi ngôn ngữ): mô tả, cách dùng, bộ lắp, an toàn.
- *              Thêm ngôn ngữ không làm nặng thêm lần tải đầu của người dùng ngôn ngữ khác.
+ *   NAMES      loaded up front, every language: apparatus names, aliases, port labels, setup names, connection type names.
+ *              Small (a few tens of kB) and needed for cross-language search and for secondary names (international terms).
+ *   loadProse  loaded on demand, one language at a time (one chunk per language): descriptions, how to use, setups, safety.
+ *              Adding a language does not make the first load heavier for readers of the other languages.
  */
 import type { Locale } from '../i18n/locales.ts';
 import type { Names, Prose } from './types.ts';
@@ -19,8 +19,8 @@ const LOADERS: Record<Locale, () => Promise<Prose>> = {
 };
 
 /**
- * Promise được React `use()` đọc. Khi đã xong, gắn status/value theo quy ước của React để lần render sau
- * đọc đồng bộ, không treo (suspend) lại và không chớp màn hình chờ khi đổi qua lại giữa các ngôn ngữ đã nạp.
+ * A promise read by React's `use()`. Once it settles, status / value are attached the way React expects, so that the next render
+ * reads it synchronously, without suspending again and without flashing the loading screen when switching between loaded languages.
  */
 type Tracked<T> = Promise<T> & { status?: 'pending' | 'fulfilled' | 'rejected'; value?: T; reason?: unknown };
 
@@ -39,7 +39,7 @@ export function loadProse(locale: Locale): Promise<Prose> {
       (reason) => {
         tracked.status = 'rejected';
         tracked.reason = reason;
-        // Lỗi mạng: cho phép thử lại ở lần gọi sau.
+        // Network error: let the next call try again.
         cache.delete(locale);
       },
     );
@@ -49,7 +49,7 @@ export function loadProse(locale: Locale): Promise<Prose> {
   return p;
 }
 
-/** Văn bản đã nạp xong (nếu có), không chờ. */
+/** The prose already loaded (if any), without waiting. */
 export function proseIfLoaded(locale: Locale): Prose | undefined {
   const p = cache.get(locale);
   return p?.status === 'fulfilled' ? p.value : undefined;

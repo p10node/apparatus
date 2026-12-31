@@ -14,7 +14,7 @@ import { Safety } from './pages/Safety.tsx';
 import { SetupPage } from './pages/SetupPage.tsx';
 import { Setups } from './pages/Setups.tsx';
 
-/** Màn chờ khi văn bản của một ngôn ngữ đang nạp (chỉ thấy ở lần mở đầu tiên của ngôn ngữ đó). */
+/** Loading screen while the prose of a language loads (only seen the first time that language is opened). */
 function Loading() {
   return <div className="boot" aria-busy="true" />;
 }
@@ -29,7 +29,7 @@ function LocaleRoot({ locale }: { locale: Locale }) {
   );
 }
 
-/** Các trang, dùng chung cho mọi ngôn ngữ; đường dẫn tương đối với gốc của ngôn ngữ. */
+/** The pages, shared by every language; paths are relative to the root of the language. */
 function pages() {
   return (
     <>
@@ -46,20 +46,20 @@ function pages() {
   );
 }
 
-/** /en/... là cách viết thừa của ngôn ngữ mặc định: chuyển về đường dẫn không tiền tố để mỗi trang chỉ có một URL. */
+/** /en/... is a redundant spelling of the default language: go to the unprefixed path, so that each page has one URL. */
 function StripDefault() {
   const { pathname, search, hash } = useLocation();
   return <Navigate to={localePath(DEFAULT_LOCALE, pathname.slice(DEFAULT_LOCALE.length + 1)) + search + hash} replace />;
 }
 
 /**
- * Cây route, không gắn với loại router: trình duyệt bọc bằng BrowserRouter (App bên dưới),
- * bước dựng sẵn HTML bọc bằng StaticRouter (scripts/prerender.tsx).
+ * The route tree, not tied to a kind of router: the browser wraps it in BrowserRouter (App below),
+ * the prerender step wraps it in StaticRouter (scripts/prerender.tsx).
  */
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Trang soát hình cho người phát triển: không có khung giao diện, không dựng sẵn. */}
+      {/* Drawing review pages for developers: no site chrome, not prerendered. */}
       <Route path="/dev/glyphs" element={<DevGlyphs />} />
       <Route
         path="/dev/setups"
@@ -82,7 +82,7 @@ export function AppRoutes() {
   );
 }
 
-/** `basename`: thư mục gốc khi triển khai (BASE_PATH trong .env), ví dụ '/' hoặc '/apparatus/'. */
+/** `basename`: the base path of the deployment (BASE_PATH in .env), e.g. '/' or '/apparatus/'. */
 export function App({ basename }: { basename: string }) {
   return (
     <BrowserRouter basename={basename}>

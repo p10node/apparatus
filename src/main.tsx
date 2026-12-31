@@ -14,18 +14,18 @@ import { App } from './App.tsx';
 import { loadProse } from './content/index.ts';
 import { splitLocale, withSlash } from './i18n/locales.ts';
 
-/** Thư mục gốc khi triển khai, luôn có / ở hai đầu (Vite lấy từ BASE_PATH trong .env). */
+/** The base path of the deployment, always with a / at both ends (Vite takes it from BASE_PATH in .env). */
 const base = import.meta.env.BASE_URL;
 
-// Mọi trang có URL kết thúc bằng / (khớp tệp <đường dẫn>/index.html dựng sẵn). Gõ thiếu thì thêm vào, không tải lại.
+// The URL of every page ends in / (matching the prerendered file <path>/index.html). A missing one is added, without a reload.
 if (!location.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(location.pathname)) {
   history.replaceState(history.state, '', `${withSlash(location.pathname)}${location.search}${location.hash}`);
 }
 
-/** Đường dẫn trong ứng dụng (bỏ thư mục gốc), ví dụ '/vi/apparatus/beaker/'. */
+/** The path inside the app (base path removed), e.g. '/vi/apparatus/beaker/'. */
 const route = `/${location.pathname.slice(base.length)}`;
 
-// Bắt đầu nạp văn bản của ngôn ngữ đang mở, song song với lúc tải mã giao diện.
+// Start loading the prose of the language being opened, in parallel with the interface code.
 void loadProse(splitLocale(route).locale).catch(() => {});
 
 const root = document.getElementById('root')!;
@@ -35,8 +35,8 @@ const app = (
   </StrictMode>
 );
 
-// HTML dựng sẵn đúng trang này thì hydrate (giữ nguyên phần đã vẽ); còn lại (máy chủ phát triển,
-// trang 404, máy chủ trả index.html cho mọi đường dẫn) thì vẽ từ đầu.
+// When the prerendered HTML is this very page, hydrate it (keeping what is already painted); otherwise (dev server,
+// 404 page, a server answering index.html for every path) render from scratch.
 if (root.dataset.route === route && root.firstElementChild) hydrateRoot(root, app);
 else {
   root.replaceChildren();
