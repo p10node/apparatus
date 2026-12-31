@@ -1,9 +1,18 @@
 {
   "name": "apparatus",
-  "private": true,
   "version": "0.1.0",
+  "description": "An atlas of scientific apparatus: 141 items of laboratory apparatus, 10 connection types and 25 example setups for chemistry, physics and biology, in English and Vietnamese.",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://apparatus.p10node.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p10node/apparatus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/p10node/apparatus/issues"
+  },
   "type": "module",
-  "description": "Atlas of scientific apparatus: apparatus, connection patterns and example setups for chemistry, physics and biology (English, Vietnamese).",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

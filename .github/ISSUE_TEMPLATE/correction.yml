@@ -1,0 +1,43 @@
+name: Correction
+description: A wrong fact, an unsafe or missing caution, a wrong connection between two items, a mistranslation.
+title: "Correction: "
+labels: [content]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page on the site, or the name of the item, setup or connection type.
+      placeholder: https://apparatus.p10node.org/apparatus/liebig-condenser/
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      description: Which edition is wrong? The English text is a translation of the Vietnamese one.
+      options:
+        - Both
+        - English
+        - Vietnamese
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A textbook, a standard, a manufacturer's data sheet or your own practice in a laboratory. A correction without a source may take longer.
+    validations:
+      required: false
