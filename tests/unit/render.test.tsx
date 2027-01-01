@@ -10,7 +10,7 @@ import { NAMES, loadProse } from '../../src/content/index.ts';
 import { makeI18n } from '../../src/i18n/i18n.ts';
 import { MESSAGES } from '../../src/i18n/messages/index.ts';
 import { pageMeta } from '../../src/i18n/meta.ts';
-import { CONTACT_EMAIL } from '../../src/site.ts';
+import { CONTACT_EMAIL, REPOSITORY_URL } from '../../src/site.ts';
 
 async function html(url: string, basename = '/') {
   const { prelude } = await prerender(
@@ -60,6 +60,22 @@ describe('server rendering', () => {
     }
   });
 
+  test('the footer of every page links to the source repository and to llms.txt of the language being read', async () => {
+    for (const [url, locale, llms, basename] of [
+      ['/', 'en', '/llms.txt', '/'],
+      ['/vi/apparatus/burette/', 'vi', '/vi/llms.txt', '/'],
+      ['/sub/vi/', 'vi', '/sub/vi/llms.txt', '/sub/'],
+    ] as const) {
+      const h = await html(url, basename);
+      const footer = h.slice(h.indexOf('<footer'));
+      expect(footer).toContain(`<a href="${REPOSITORY_URL}"`);
+      expect(footer).toContain(`<a href="${llms}">llms.txt</a>`);
+      for (const sentence of [MESSAGES[locale].layout.source, MESSAGES[locale].layout.llms]) {
+        for (const piece of sentence.split(/\{\w+\}/)) expect(footer).toContain(piece.trim());
+      }
+    }
+  });
+
   test('an unknown path gives the not-found page, in the right language', async () => {
     expect(await html('/vi/khong-co/')).toContain(MESSAGES.vi.notFound.title('page'));
     expect(await html('/nothing-here/')).toContain(MESSAGES.en.notFound.title('page'));
@@ -71,7 +87,8 @@ describe('page titles and canonical URLs', () => {
     const en = makeI18n('en', await loadProse('en'));
     const vi = makeI18n('vi', await loadProse('vi'));
     expect(pageMeta(en, '/').title).toBe(MESSAGES.en.meta.title);
-    expect(pageMeta(vi, '/apparatus/beaker/').title).toBe(MESSAGES.vi.meta.page(NAMES.vi.apparatus.beaker.name));
+    expect(pageMeta(vi, '/apparatus/beaker/').title).toBe(MESSAGES.vi.meta.page(MESSAGES.vi.meta.item(NAMES.vi.apparatus.beaker.name)[0]!));
+    expect(pageMeta(vi, '/apparatus/beaker/').name).toBe(NAMES.vi.apparatus.beaker.name);
     expect(pageMeta(en, '/apparatus/beaker').canonical).toBe('/apparatus/beaker/');
     // The page of one connection type duplicates the Connections page: its canonical URL points there.
     expect(pageMeta(en, '/connections/hose/').canonical).toBe('/connections/');

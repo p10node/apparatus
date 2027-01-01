@@ -7,7 +7,19 @@ export const vi: Messages = {
   meta: {
     title: 'Apparatus — Atlas dụng cụ khoa học',
     description: 'Atlas dụng cụ khoa học: dụng cụ, kiểu nối và bộ lắp thí nghiệm cho hóa học, vật lý, sinh học.',
+    home: (a, f, s) =>
+      `Atlas ${a} dụng cụ thí nghiệm hóa học, vật lý, sinh học: mỗi dụng cụ dùng để làm gì, dùng thế nào, nối được với gì, cùng ${s} bộ lắp mẫu và ${f} kiểu nối.`,
     page: (title) => `${title} · Apparatus`,
+    item: (name) => [`${name}: công dụng và cách dùng`, name],
+    setup: (name) => [`${name}: dụng cụ, sơ đồ lắp và cách tiến hành`, `${name}: sơ đồ lắp và cách làm`, name],
+    family: (name) => [`${name} (kiểu nối)`],
+    catalog: (n) => [`Danh mục dụng cụ: ${n} dụng cụ thí nghiệm`, 'Danh mục dụng cụ'],
+    connections: ['Kiểu nối: các dụng cụ thí nghiệm lắp với nhau thế nào', 'Kiểu nối'],
+    setups: (n) => [`Bộ lắp mẫu: ${n} thí nghiệm có sơ đồ lắp`, 'Bộ lắp mẫu'],
+    safety: ['An toàn phòng thí nghiệm: quy tắc và xử lý sự cố', 'An toàn phòng thí nghiệm'],
+    itemMore: 'Công dụng, cách dùng, lưu ý và những gì nối được với nó.',
+    setupMore: 'Sơ đồ, danh sách dụng cụ, thứ tự lắp, cách tiến hành và lỗi thường gặp.',
+    homeCrumb: 'Trang chủ',
   },
 
   layout: {
@@ -23,6 +35,8 @@ export const vi: Messages = {
     footNote:
       'Tài liệu tham khảo để học và chuẩn bị thí nghiệm. Không thay thế hướng dẫn an toàn của phòng thí nghiệm, phiếu an toàn hóa chất (SDS) và sự giám sát của người có chuyên môn.',
     contact: 'Thấy chỗ sai hoặc muốn góp ý? Xin viết tới {email}.',
+    source: 'Mã nguồn mở: mã nguồn, hình vẽ và toàn bộ nội dung để mở tại {repo}. Mã nguồn: giấy phép MIT. Nội dung: CC BY 4.0.',
+    llms: 'Dành cho mô hình ngôn ngữ: {file}.',
   },
 
   search: {

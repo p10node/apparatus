@@ -92,17 +92,25 @@ into a part, and is then moved in the diagram (`align: 'end'` or `'middle'`, see
 For example French, `fr`:
 
 1. Add `'fr'` to `LOCALES` and to `LOCALE_INFO` in [src/i18n/locales.ts](../src/i18n/locales.ts): the name of
-   the language in the language itself, its BCP 47 tag, and optionally the language of the secondary name shown
-   under each item.
+   the language in the language itself, its BCP 47 tag, its Open Graph code (`fr_FR`), and optionally the
+   language of the secondary name shown under each item.
 2. Copy `src/content/en/` to `src/content/fr/` and translate it. Register it in
    [src/content/index.ts](../src/content/index.ts), in `NAMES` and in `LOADERS`.
 3. Add `src/i18n/messages/fr.ts`, of type `Messages`, and register it in
    [src/i18n/messages/index.ts](../src/i18n/messages/index.ts). TypeScript lists the missing keys.
-4. While translating, compare each file with its reference:
+4. Add the few words of the Markdown files for language models to `LLMS_TEXT` in
+   [src/llms/text.ts](../src/llms/text.ts). TypeScript asks for the entry.
+5. While translating, compare each file with its reference:
    `bun scripts/i18n-parity.ts src/content/en/setups.ts src/content/fr/setups.ts`.
-5. Run `bun run check`. The language tests run for `fr` by themselves: every name and port label is there, the
-   shape is that of the English edition, the notes match the diagrams, no name is used twice, and no Vietnamese
-   is left.
+6. Run `bun run check`. The language tests run for `fr` by themselves: every name and port label is there, the
+   shape is that of the English edition, the notes match the diagrams, no name is used twice, no Vietnamese is
+   left, every title is unique and fits, and the Markdown files are complete.
+7. Run `bun run build && bun run brand` and commit `public/og-fr.png`, the sharing image with the French tagline.
+   A test fails until it is there.
 
-Nothing else changes. The addresses under `/fr/`, the entry in the selector, the `hreflang` links, the sitemap
-and the prerendered pages all follow from `LOCALES`.
+Nothing else changes. The addresses under `/fr/`, the entry in the selector, the `hreflang` links, the sitemap,
+the prerendered pages, `/fr/llms.txt` and the Markdown version of every page all follow from `LOCALES`.
+
+One thing to look at: [scripts/prerender.tsx](../scripts/prerender.tsx) preloads the Vietnamese subset of the
+text font on Vietnamese pages. A language written with other letters than basic Latin wants its own subset
+there (the fonts come from `@fontsource`, one file per subset).

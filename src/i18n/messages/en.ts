@@ -12,7 +12,28 @@ export const en = {
   meta: {
     title: 'Apparatus — an atlas of scientific apparatus',
     description: 'Scientific apparatus, connection patterns and example setups for chemistry, physics and biology.',
+    /** The description of the home page, with the counts. At most 160 characters, like every description. */
+    home: (a: number, _f: number, s: number) =>
+      `An atlas of ${a} items of laboratory apparatus for chemistry, physics and biology: what each is for, how to use it, what it connects to. ${s} example setups.`,
     page: (title: string) => `${title} · Apparatus`,
+    /**
+     * Titles of the page of one item, one setup and one connection type, from the most to the least descriptive: the first that
+     * fits in the width of a search result, with the site name, is used (src/i18n/meta.ts). The name alone says too little in a
+     * list of results, and an item and a connection type may share a name (the optical bench).
+     */
+    item: (name: string) => [`${name}: uses and how to use it`, name],
+    setup: (name: string) => [`${name}: apparatus, diagram and procedure`, `${name}: setup and procedure`, name],
+    family: (name: string) => [`${name} (connection type)`],
+    /** Titles of the list pages and of the safety page, in the same way. Their short name stays the heading on the page. */
+    catalog: (n: number) => [`Apparatus catalog: ${n} items of laboratory apparatus`, 'Apparatus catalog'],
+    connections: ['Connections: how laboratory apparatus fits together', 'Connections'],
+    setups: (n: number) => [`Example setups: ${n} experiments with diagrams`, 'Example setups'],
+    safety: ['Laboratory safety: rules and incident response', 'Laboratory safety'],
+    /** Added to a description that is short enough to take it: what the page holds besides the summary. */
+    itemMore: 'Uses, how to use it, cautions and what it connects to.',
+    setupMore: 'Diagram, apparatus list, assembly order, procedure and common mistakes.',
+    /** The text of the link to the home page in a breadcrumb trail. */
+    homeCrumb: 'Home',
   },
 
   layout: {
@@ -30,6 +51,10 @@ export const en = {
       "Reference material for learning and preparing experiments. It does not replace your laboratory's safety rules, safety data sheets (SDS) or supervision by qualified staff.",
     /** `{email}` is where the contact address goes (a mailto link); each language may put it anywhere in the sentence. */
     contact: 'Found a mistake, or have a suggestion? Write to {email}.',
+    /** `{repo}` is where the link to the source repository goes. */
+    source: 'Open source: the code, the drawings and all the text are at {repo}. Code: MIT licence. Text: CC BY 4.0.',
+    /** `{file}` is where the link to llms.txt goes: the atlas as plain Markdown, for language models (https://llmstxt.org). */
+    llms: 'For language models: {file}.',
   },
 
   search: {

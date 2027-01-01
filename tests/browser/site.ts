@@ -1,8 +1,8 @@
 /**
  * Shared by the browser tests: the built site, served the way Cloudflare Pages serves it, and one browser.
  *
- * The server sends the headers of dist/_headers, so the tests run under the very Content-Security-Policy of the real site, and
- * applies the rules of dist/_redirects. The port is assigned by the operating system. The browser: see launch() below.
+ * The server sends the headers of dist/_headers, rule by rule, so the tests run under the very Content-Security-Policy of the
+ * real site, and applies the rules of dist/_redirects. The port is assigned by the operating system. The browser: see launch() below.
  *
  * Needs a build at the root of the domain (BASE_PATH=/), like the one deployed to Pages.
  */
@@ -13,14 +13,37 @@ import { type Browser, type BrowserContextOptions, chromium, type Page } from 'p
 const DIST = join(import.meta.dir, '../../dist');
 if (!existsSync(join(DIST, '_headers'))) throw new Error('browser tests: dist/_headers is missing, run `bun run build` first');
 
-/** The headers dist/_headers sets for every address: the indented lines under the "/*" rule. */
-const headers: Record<string, string> = {};
-for (const line of (readFileSync(join(DIST, '_headers'), 'utf8').split('\n/*\n')[1] ?? '').split('\n')) {
-  if (!line.startsWith('  ')) break;
-  const at = line.indexOf(':');
-  headers[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+/**
+ * The rules of dist/_headers: a path pattern on a line of its own, then its headers, indented. In a pattern, * stands for
+ * anything and :name for one folder or file name; both may be used in the value of a header. Rules for another host
+ * (the *.pages.dev addresses) do not apply here.
+ */
+const rules: { pattern: RegExp; headers: [string, string][] }[] = [];
+for (const line of readFileSync(join(DIST, '_headers'), 'utf8').split('\n')) {
+  if (!line.trim() || line.startsWith('#')) continue;
+  if (!line.startsWith(' ')) {
+    const source = line.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(?<splat>.*)').replace(/:([A-Za-z]\w*)/g, '(?<$1>[^/]+)');
+    rules.push({ pattern: line.startsWith('/') ? new RegExp(`^${source}$`) : /(?!)/, headers: [] });
+  } else {
+    const at = line.indexOf(':');
+    rules.at(-1)?.headers.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
+  }
 }
-if (!headers['Content-Security-Policy']) throw new Error('browser tests: dist/_headers has no Content-Security-Policy for "/*" (the build must use BASE_PATH=/)');
+
+/** The headers of a response, the way Pages builds them: every rule that matches adds its own, and the same header twice is joined with a comma. */
+function headersFor(pathname: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const rule of rules) {
+    const found = rule.pattern.exec(pathname);
+    if (!found) continue;
+    for (const [name, raw] of rule.headers) {
+      const value = raw.replace(/:([A-Za-z]\w*)/g, (whole, key: string) => found.groups?.[key] ?? whole);
+      out[name] = out[name] ? `${out[name]}, ${value}` : value;
+    }
+  }
+  return out;
+}
+if (!headersFor('/')['Content-Security-Policy']) throw new Error('browser tests: dist/_headers has no Content-Security-Policy for "/*" (the build must use BASE_PATH=/)');
 
 /** The rules of dist/_redirects: "<from> <to> <code>"; <from> may end in /* and <to> may use :splat. */
 const redirects = readFileSync(join(DIST, '_redirects'), 'utf8')
@@ -49,6 +72,7 @@ const isFile = (f: string) => existsSync(f) && statSync(f).isFile();
  */
 function respond(req: Request): Response {
   const { pathname, search } = new URL(req.url);
+  const headers = headersFor(pathname);
   const moved = redirected(pathname);
   if (moved) return new Response(null, { status: moved.status, headers: { ...headers, Location: `${moved.to}${search}` } });
   const exact = join(DIST, pathname);

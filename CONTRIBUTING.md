@@ -80,6 +80,9 @@ bun run test:browser               # the built site, opened in Chrome
 - Every page is rendered to HTML at build time and hydrated in the browser. The first render of a component
   must give the same HTML in both places: see the three rules in
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#rendering).
+- A page is also described for search engines and written as Markdown for language models, from the same data
+  ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#for-search-engines-and-language-models)). A new section of a page
+  belongs in [src/llms/markdown.ts](src/llms/markdown.ts) too.
 - Ports and addresses are configured in `.env` and nowhere else.
 - Comments, commit messages and documentation are in English.
 

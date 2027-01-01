@@ -7,6 +7,7 @@ import { ApparatusPage } from './pages/ApparatusPage.tsx';
 import { Catalog } from './pages/Catalog.tsx';
 import { Connections } from './pages/Connections.tsx';
 import { DevGlyphs } from './pages/DevGlyphs.tsx';
+import { DevOg } from './pages/DevOg.tsx';
 import { DevSetups } from './pages/DevSetups.tsx';
 import { Home } from './pages/Home.tsx';
 import { NotFound } from './pages/NotFound.tsx';
@@ -59,13 +60,21 @@ function StripDefault() {
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Drawing review pages for developers: no site chrome, not prerendered. */}
+      {/* Pages for developers (drawing review, the sharing image): no site chrome, not prerendered. */}
       <Route path="/dev/glyphs" element={<DevGlyphs />} />
       <Route
         path="/dev/setups"
         element={
           <Suspense fallback={<Loading />}>
             <DevSetups />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/dev/og"
+        element={
+          <Suspense fallback={<Loading />}>
+            <DevOg />
           </Suspense>
         }
       />

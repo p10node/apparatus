@@ -8,22 +8,23 @@
  *   dist/404.html                        the not-found page (most static hosts use this file by themselves)
  *   dist/sitemap.xml, dist/robots.txt    when SITE_URL is set
  *
- * Each page has its own <title>, description, lang, canonical and hreflang (src/i18n/meta.ts), its content already rendered,
- * and a <link rel="modulepreload"> for the prose of that language. In the browser, src/main.tsx hydrates
- * what is rendered instead of rendering it again.
+ * Each page has its own <title> and description (src/i18n/meta.ts), its own canonical URL, hreflang, Open Graph tags and
+ * structured data (src/seo/head.ts), its content already rendered, a <link rel="modulepreload"> for the prose of its language
+ * and a <link rel="preload"> for the fonts of its first screen. In the browser, src/main.tsx hydrates what is rendered
+ * instead of rendering it again.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router-dom';
 import { AppRoutes } from '../src/App.tsx';
-import { APPARATUS_IDS } from '../src/data/apparatus/index.ts';
-import { FAMILIES } from '../src/data/families.ts';
-import { SETUPS } from '../src/data/setups/index.ts';
 import { loadProse } from '../src/content/index.ts';
 import { makeI18n } from '../src/i18n/i18n.ts';
-import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localePath, type Locale } from '../src/i18n/locales.ts';
+import type { I18n } from '../src/i18n/i18n.ts';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localeFile, localePath, type Locale } from '../src/i18n/locales.ts';
 import { pageMeta, type PageMeta } from '../src/i18n/meta.ts';
+import { headHtml, pageHead } from '../src/seo/head.ts';
+import { ROUTES } from '../src/seo/routes.ts';
 
 const OUT = process.env.PRERENDER_OUT ?? 'dist';
 const BASE = process.env.PRERENDER_BASE ?? '/';
@@ -59,18 +60,6 @@ function proseChunks(locale: Locale): string[] {
   return [...out];
 }
 
-/** The pages (paths within one language). A new page added to App.tsx is added here too. */
-const ROUTES = [
-  '/',
-  '/apparatus/',
-  ...APPARATUS_IDS.map((id) => `/apparatus/${id}/`),
-  '/connections/',
-  ...FAMILIES.map((f) => `/connections/${f.id}/`),
-  '/setups/',
-  ...SETUPS.map((s) => `/setups/${s.id}/`),
-  '/safety/',
-];
-
 async function render(route: string): Promise<string> {
   const errors: unknown[] = [];
   const { prelude } = await prerender(
@@ -83,24 +72,39 @@ async function render(route: string): Promise<string> {
   return new Response(prelude).text();
 }
 
-function page(locale: Locale, route: string, body: string, meta: PageMeta): string {
-  const head: string[] = proseChunks(locale).map((f) => `<link rel="modulepreload" crossorigin href="${href(`/${f}`)}" />`);
-  head.push(
-    `<meta property="og:site_name" content="Apparatus" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${esc(meta.title)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
-  );
-  if (!meta.found) head.push(`<meta name="robots" content="noindex" />`);
-  else if (SITE) {
-    // canonical and hreflang must be absolute URLs, so they exist only when SITE_URL is known.
-    head.push(`<link rel="canonical" href="${abs(localePath(locale, meta.canonical))}" />`);
-    for (const l of LOCALES) head.push(`<link rel="alternate" hreflang="${LOCALE_INFO[l].tag}" href="${abs(localePath(l, meta.canonical))}" />`);
-    head.push(`<link rel="alternate" hreflang="x-default" href="${abs(localePath(DEFAULT_LOCALE, meta.canonical))}" />`);
-    head.push(`<meta property="og:url" content="${abs(localePath(locale, meta.canonical))}" />`);
-  }
+/**
+ * The fonts of the first screen, fetched alongside the stylesheet instead of after it: less time in the fallback font, less
+ * movement when the real one arrives. Only fonts every page of the kind is sure to use, because a browser warns about a
+ * preloaded file it does not use: the text font, its Vietnamese subset on Vietnamese pages, and the font of the headings.
+ * The file names carry a hash, so they are read from the stylesheet Vite wrote. Fonts are always fetched in CORS mode, hence crossorigin.
+ */
+const stylesheet = /<link rel="stylesheet"[^>]*href="([^"]+\.css)"/.exec(template)?.[1];
+if (!stylesheet) throw new Error(`${templatePath} links no stylesheet.`);
+const css = readFileSync(join(OUT, stylesheet.slice(href('/').length)), 'utf8');
+function font(name: string): string {
+  const file = new RegExp(`url\\(([^)]*/${name}-normal-[\\w-]+\\.woff2)\\)`).exec(css)?.[1];
+  if (!file) throw new Error(`The font ${name} is not in ${stylesheet}.`);
+  return `<link rel="preload" as="font" type="font/woff2" crossorigin href="${file}" />`;
+}
+const FONTS = {
+  text: font('ibm-plex-sans-latin-400'),
+  textVietnamese: font('ibm-plex-sans-vietnamese-400'),
+  heading: font('ibm-plex-serif-latin-600'),
+};
+
+function page(t: I18n, route: string, rest: string, body: string, meta: PageMeta): string {
+  const { locale } = t;
+  const head: string[] = [
+    FONTS.text,
+    ...(locale === 'vi' ? [FONTS.textVietnamese] : []),
+    // The not-found page has no heading in the serif font.
+    ...(meta.found ? [FONTS.heading] : []),
+    ...proseChunks(locale).map((f) => `<link rel="modulepreload" crossorigin href="${href(`/${f}`)}" />`),
+    ...headHtml(pageHead(t, rest, { site: SITE, base: BASE }, meta)),
+  ];
   return template
-    .replace(/<html lang="[^"]*">/, `<html lang="${LOCALE_INFO[locale].tag}">`)
+    // data-site: the address of the deployment, for the tags the browser rewrites on navigation (src/seo/head.ts).
+    .replace(/<html lang="[^"]*">/, `<html lang="${LOCALE_INFO[locale].tag}"${SITE ? ` data-site="${SITE}"` : ''}>`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(meta.description)}" />`)
     .replace('</head>', `  ${head.join('\n    ')}\n  </head>`)
@@ -127,7 +131,7 @@ for (const locale of LOCALES) {
       routes.slice(i, i + 8).map(async ({ rest, route }) => {
         const meta = pageMeta(t, rest);
         if (!meta.found) throw new Error(`Page ${route} matches no route in App.tsx.`);
-        const html = page(locale, route, await render(route), meta);
+        const html = page(t, route, rest, await render(route), meta);
         write(join(OUT, route, 'index.html'), html);
         count++;
         const size = Buffer.byteLength(html);
@@ -143,7 +147,7 @@ for (const locale of LOCALES) {
 {
   const t = makeI18n(DEFAULT_LOCALE, await loadProse(DEFAULT_LOCALE));
   const missing = '/404/';
-  const html = page(DEFAULT_LOCALE, missing, await render(missing), pageMeta(t, missing)).replace(` data-route="${missing}"`, '');
+  const html = page(t, missing, missing, await render(missing), pageMeta(t, missing)).replace(` data-route="${missing}"`, '');
   write(join(OUT, '404.html'), html);
 }
 
@@ -155,6 +159,7 @@ if (SITE) {
         `  <url>`,
         `    <loc>${abs(localePath(locale, rest))}</loc>`,
         ...LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${LOCALE_INFO[l].tag}" href="${abs(localePath(l, rest))}" />`),
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(localePath(DEFAULT_LOCALE, rest))}" />`,
         `  </url>`,
       ].join('\n'),
     ),
@@ -164,7 +169,10 @@ if (SITE) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
   );
   // robots.txt only has an effect at the root of a domain.
-  if (BASE === '/') write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
+  if (BASE === '/') {
+    const llms = LOCALES.map((l) => `# ${abs(localeFile(l, '/llms.txt'))}`).join('\n');
+    write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n\n# The atlas as plain Markdown, for language models (https://llmstxt.org):\n${llms}\n`);
+  }
 }
 
 // The manifest is only needed for this step; it is not deployed.

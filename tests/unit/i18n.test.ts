@@ -14,6 +14,7 @@ import { assemble } from '../../src/engine/assemble.ts';
 import { makeI18n } from '../../src/i18n/i18n.ts';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localePath, splitLocale, type Locale } from '../../src/i18n/locales.ts';
 import { MESSAGES } from '../../src/i18n/messages/index.ts';
+import { LLMS_TEXT } from '../../src/llms/text.ts';
 import { search } from '../../src/lib/search.ts';
 import { fold } from '../../src/lib/text.ts';
 
@@ -215,16 +216,22 @@ for (const locale of LOCALES) {
       test('interface text has the same shape', () => {
         none(compareShape(MESSAGES[DEFAULT_LOCALE], MESSAGES[locale]));
       });
+      test('the text of the Markdown files has the same shape', () => {
+        none(compareShape(LLMS_TEXT[DEFAULT_LOCALE], LLMS_TEXT[locale]));
+      });
     });
   }
 
-  test(`[${locale}] the contact sentence has exactly one {email} placeholder`, () => {
-    expect(MESSAGES[locale].layout.contact.split('{email}')).toHaveLength(2);
+  test(`[${locale}] each footer sentence with a link has its placeholder exactly once`, () => {
+    const { contact, source, llms } = MESSAGES[locale].layout;
+    expect(contact.split('{email}')).toHaveLength(2);
+    expect(source.split('{repo}')).toHaveLength(2);
+    expect(llms.split('{file}')).toHaveLength(2);
   });
 
   if (locale !== 'vi') {
     test(`[${locale}] no untranslated Vietnamese left`, () => {
-      none([...untranslated(prose), ...untranslated(names), ...untranslated(MESSAGES[locale])]);
+      none([...untranslated(prose), ...untranslated(names), ...untranslated(MESSAGES[locale]), ...untranslated(LLMS_TEXT[locale])]);
     });
   }
 }

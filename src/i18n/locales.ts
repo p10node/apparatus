@@ -20,13 +20,15 @@ export interface LocaleInfo {
   autonym: string;
   /** BCP 47 tag, for <html lang> and Intl. */
   tag: string;
+  /** Language and territory the way Open Graph writes them (og:locale). */
+  og: string;
   /** Language of the secondary name shown under the main name (the international term), if any. */
   secondary?: Locale;
 }
 
 export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
-  en: { autonym: 'English', tag: 'en' },
-  vi: { autonym: 'Tiếng Việt', tag: 'vi', secondary: 'en' },
+  en: { autonym: 'English', tag: 'en', og: 'en_US' },
+  vi: { autonym: 'Tiếng Việt', tag: 'vi', og: 'vi_VN', secondary: 'en' },
 };
 
 export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
@@ -56,6 +58,14 @@ export function localePath(locale: Locale, path: string): string {
   const tail = cut < 0 ? '' : path.slice(cut);
   return (locale === DEFAULT_LOCALE ? pathname : `/${locale}${pathname}`) + tail;
 }
+
+/**
+ * The address of a file written once per language at build time (llms.txt, the Markdown version of a page): the language
+ * prefix, but no trailing / added.
+ *   localeFile('en', '/llms.txt') → '/llms.txt'
+ *   localeFile('vi', '/llms.txt') → '/vi/llms.txt'
+ */
+export const localeFile = (locale: Locale, file: string) => (locale === DEFAULT_LOCALE ? file : `/${locale}${file}`);
 
 export const LOCALE_PREF_KEY = 'apparatus-locale';
 

@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { THEME_KEY } from '../boot.ts';
+import { THEME_COLOR, THEME_KEY } from '../boot.ts';
 
 export type Theme = 'light' | 'dark';
 
@@ -21,6 +21,8 @@ export function useTheme(): [Theme, () => void] {
   const toggle = useCallback(() => {
     const next: Theme = read() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    // The colour the browser gives its own toolbar: the boot script created this tag for the theme the page opened in.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[next]);
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {

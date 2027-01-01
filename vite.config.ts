@@ -20,12 +20,15 @@ function boot(): Plugin {
 }
 
 /**
- * After the build, runs two steps in turn with Bun (so that they read the TSX sources directly), with the resolved configuration:
+ * After the build, runs three steps in turn with Bun (so that they read the TSX sources directly), with the resolved configuration:
  *   1. scripts/prerender.tsx: prerenders the HTML of every page in every language. That lets dist/ go on any
  *      static host: each URL has its own HTML file with its title, description and hreflang in the right language,
  *      and the page shows before the JavaScript has loaded.
- *   2. scripts/pages-files.ts: writes dist/_headers and dist/_redirects for Cloudflare Pages. This step hashes the
- *      inline script of the pages just rendered for the Content-Security-Policy, so it has to run after step 1.
+ *   2. scripts/llms.ts: writes the atlas as Markdown for language models: llms.txt, llms-full.txt and the Markdown
+ *      version of every page.
+ *   3. scripts/pages-files.ts: writes dist/_headers and dist/_redirects for Cloudflare Pages. This step hashes the
+ *      inline script of the pages just rendered for the Content-Security-Policy and reads which Markdown files exist,
+ *      so it has to run last.
  */
 function afterBuild(siteUrl: string): Plugin {
   let cfg: ResolvedConfig;
@@ -36,7 +39,7 @@ function afterBuild(siteUrl: string): Plugin {
       cfg = c;
     },
     closeBundle() {
-      for (const script of ['scripts/prerender.tsx', 'scripts/pages-files.ts']) {
+      for (const script of ['scripts/prerender.tsx', 'scripts/llms.ts', 'scripts/pages-files.ts']) {
         const r = spawnSync('bun', [script], {
           cwd: cfg.root,
           stdio: 'inherit',

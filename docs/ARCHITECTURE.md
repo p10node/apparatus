@@ -4,7 +4,8 @@ Apparatus is a static site: Vite, React 19 and TypeScript, built with Bun. There
 The build writes one HTML file per page and per language, and the browser hydrates it.
 
 This document describes the data model, how diagrams are drawn from it, how text is kept apart from structure,
-how pages are rendered, and where everything lives in the source.
+how pages are rendered, what search engines and language models are given, and where everything lives in the
+source.
 
 - [The model: three layers](#the-model-three-layers)
 - [Ports](#ports)
@@ -14,6 +15,7 @@ how pages are rendered, and where everything lives in the source.
 - [Drawings](#drawings)
 - [Text](#text)
 - [Rendering](#rendering)
+- [For search engines and language models](#for-search-engines-and-language-models)
 - [Addresses](#addresses)
 - [Adding a top-level page](#adding-a-top-level-page)
 - [Source layout](#source-layout)
@@ -165,9 +167,9 @@ beaker: {
   metal, `rb` rubber…), never from inline colours, so that a drawing works in the light and in the dark theme.
 - `props` carry state into a drawing: `level` and `tone` of a liquid, `on`, `variant`.
 
-`/dev/glyphs/` shows every glyph with its anchors, and `/dev/setups/` every diagram with its validation errors.
-Neither is prerendered or listed in the sitemap. On a static host they are reached through `404.html`, which the
-browser then renders.
+`/dev/glyphs/` shows every glyph with its anchors, `/dev/setups/` every diagram with its validation errors, and
+`/dev/og/` the sharing image of the site. None is prerendered or listed in the sitemap. On a static host they are
+reached through `404.html`, which the browser then renders.
 
 ## Text
 
@@ -191,16 +193,19 @@ matched to the diagram by the key of the part and by the **order** of the notes 
 
 ## Rendering
 
-`bun run build` runs `vite build` and then two scripts (the `apparatus:after-build` plugin in
+`bun run build` runs `vite build` and then three scripts (the `apparatus:after-build` plugin in
 [vite.config.ts](../vite.config.ts)):
 
 1. [scripts/prerender.tsx](../scripts/prerender.tsx) renders every page of every language to HTML:
    `dist/index.html`, `dist/apparatus/beaker/index.html`, `dist/vi/apparatus/beaker/index.html`… 181 pages per
-   language at version 0.1.0, plus `404.html`. Each file has the whole content of the page, its own title,
-   description and `lang`, and, when `SITE_URL` is set, `canonical`, `hreflang` and `og:url`. The same script
-   writes `sitemap.xml` and `robots.txt`.
-2. [scripts/pages-files.ts](../scripts/pages-files.ts) writes `_headers` and `_redirects` for Cloudflare Pages
+   language at version 0.1.0, plus `404.html`. Each file has the whole content of the page and its own `<head>`
+   ([below](#for-search-engines-and-language-models)). The same script writes `sitemap.xml` and `robots.txt`.
+2. [scripts/llms.ts](../scripts/llms.ts) writes the atlas as Markdown: `llms.txt`, `llms-full.txt` and the
+   Markdown version of every page.
+3. [scripts/pages-files.ts](../scripts/pages-files.ts) writes `_headers` and `_redirects` for Cloudflare Pages
    ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+The list of pages all three work from is `ROUTES` in [src/seo/routes.ts](../src/seo/routes.ts), built from the data.
 
 In the browser, [src/main.tsx](../src/main.tsx) hydrates that HTML instead of rendering the page again. The
 route table in [src/App.tsx](../src/App.tsx) is shared by the browser (`BrowserRouter`) and the prerender step
@@ -215,6 +220,57 @@ The first render in the browser must give the same HTML as the build. Three rule
   ([src/boot.ts](../src/boot.ts)) before the page paints, so nothing flashes.
 - **State that only the browser knows** (localStorage, the size of the window…) is read with
   `useSyncExternalStore` and a fixed value on the server side, as in [src/lib/theme.ts](../src/lib/theme.ts).
+
+## For search engines and language models
+
+A page is read by people, by search engines and by language models. Each gets the same facts, from the same
+functions, so that they cannot drift apart.
+
+**Title and description.** [src/i18n/meta.ts](../src/i18n/meta.ts) gives every page its title, description and
+canonical address. A title says what the page holds ("Burette: uses and how to use it · Apparatus"), is unique
+within a language, and fits in 65 characters: each kind of page lists its titles from the most to the least
+descriptive, and the first that fits is used. A description is the summary of the entry, cut at the end of a
+sentence to fit in 160 characters.
+
+**The rest of `<head>`.** [src/seo/head.ts](../src/seo/head.ts) builds, as data, the tags that depend on the page:
+`robots`, the canonical address, `hreflang` for every language and `x-default`, Open Graph with the sharing image
+of the language, the link to the Markdown version, and the structured data. The prerender step writes them into
+the HTML. The browser builds the same list when the reader moves to another page without a reload and replaces
+the old tags (they carry `data-head`), so the address a browser shares is the one of the page on screen. The
+address of the deployment reaches the browser through `data-site` on `<html>`.
+
+**Structured data.** [src/seo/structured.ts](../src/seo/structured.ts) describes each page in schema.org terms,
+as JSON-LD:
+
+| Page             | Described as                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| home             | `WebSite`, and the `Organization` that publishes it                                           |
+| a list           | `CollectionPage` with an `ItemList` of every item, setup or connection type                   |
+| an item          | `TechArticle` about a `DefinedTerm`: its name, its aliases, its name in the other languages   |
+| a setup          | `HowTo`: the apparatus to prepare as tools, the assembly order and the procedure as steps     |
+| the safety page  | `Article`                                                                                    |
+| all but home     | `BreadcrumbList`                                                                             |
+
+Nothing is said to machines only: all of it is on the page in words. No dates are given, because the site has
+no reliable date per page yet, and a wrong date is worse than none.
+
+**Markdown.** [src/llms/markdown.ts](../src/llms/markdown.ts) turns the data and the text of one language into
+Markdown, following <https://llmstxt.org>:
+
+- `llms.txt`: what the atlas is, how far to trust it, and a link to every page with one line about it;
+- `llms-full.txt`: every item, connection type and setup and the safety page, in one file;
+- `<page>/index.html.md`: one page, with the sections of the page under the headings of the site.
+
+The headings are the interface text of the site, and the lists of what fits a port and the connection table of a
+setup come from the functions the pages use, so the Markdown cannot say something the page does not. The few
+words that exist only in these files are in [src/llms/text.ts](../src/llms/text.ts). In `llms.txt` and in the
+page files, links go to the Markdown version of a page; in `llms-full.txt` they go to the page itself, the
+address to cite.
+
+**Icons and the sharing image.** The files in `public/` (`og.png`, `og-vi.png`, `favicon.ico`, the PNG icons) are
+pictures of the site itself: [scripts/brand.ts](../scripts/brand.ts) takes them from `/dev/og/` and from
+`favicon.svg`. Run `bun run build && bun run brand` when the logo, the tagline or the counts change, and commit
+the result.
 
 ## Addresses
 
@@ -232,7 +288,10 @@ The language is in the address, so a shared link opens in the language of the pe
 | `/safety/`                          | laboratory safety                                             |
 | `/en/apparatus/beaker/`             | redirects to `/apparatus/beaker/`: each page has one address  |
 | `/sitemap.xml`, `/robots.txt`       | for search engines, when `SITE_URL` is set                    |
+| `/llms.txt`, `/llms-full.txt`       | the atlas as Markdown, for language models; `/vi/llms.txt` in Vietnamese |
+| `/apparatus/beaker/index.html.md`   | the Markdown version of a page: its address followed by `index.html.md` |
 | `/dev/glyphs/`, `/dev/setups/`      | review pages for whoever draws or assembles; not prerendered  |
+| `/dev/og/`                          | the sharing image as a page (`?lang=vi`); not prerendered     |
 
 - **Addresses end in `/`**, so that each one is a folder holding `index.html` and a static host needs no rewrite
   rule. A missing `/` is added by the host or by the page.
@@ -247,13 +306,16 @@ The language is in the address, so a shared link opens in the language of the pe
 
 ## Adding a top-level page
 
-Items, setups and connection types get their pages by themselves. A new kind of page is declared in three places:
+Items, setups and connection types get their pages by themselves. A new kind of page is declared in five places:
 
 1. the route, in [src/App.tsx](../src/App.tsx);
-2. its title and description, in [src/i18n/meta.ts](../src/i18n/meta.ts);
-3. the list `ROUTES` in [scripts/prerender.tsx](../scripts/prerender.tsx).
+2. its kind, title and description, in [src/i18n/meta.ts](../src/i18n/meta.ts);
+3. the list `ROUTES` in [src/seo/routes.ts](../src/seo/routes.ts);
+4. what it is in schema.org terms, in [src/seo/structured.ts](../src/seo/structured.ts);
+5. its Markdown version, in [src/llms/markdown.ts](../src/llms/markdown.ts).
 
-The build fails if a page in `ROUTES` matches no route.
+TypeScript asks for 4 and 5 once the kind exists. The build fails if a page in `ROUTES` matches no route or has
+no Markdown version.
 
 ## Source layout
 
@@ -266,6 +328,7 @@ src/
     mates.ts            the mate table: the single source of truth
     families.ts         the 10 connection types: their demo diagrams
     setups/             the example setups: their diagrams (chemistry; physics and biology)
+    safety.ts           the hazard groups of the safety page: their order, the page each points to
   content/
     types.ts            types of the text sets
     index.ts            NAMES (loaded up front) and loadProse() (per language)
@@ -275,8 +338,15 @@ src/
   i18n/
     locales.ts          the languages, the address convention, the remembered choice
     messages/           text of the interface (en.ts is the reference for the types)
-    meta.ts             title, description and canonical address of each page
+    meta.ts             kind, title, description and canonical address of each page
     i18n.ts, context.tsx, routing.tsx   useI18n(), language-aware Link / NavLink
+  seo/
+    routes.ts           every page of the site, as paths within one language
+    head.ts             the tags of <head> that depend on the page, for the prerender step and the browser
+    structured.ts       the structured data of each page (schema.org, JSON-LD)
+  llms/
+    markdown.ts         the atlas as Markdown: llms.txt, llms-full.txt, the Markdown version of a page
+    text.ts             the words that exist only in those files, per language
   glyphs/               the SVG drawing of each item, with an anchor for each port
   engine/               assemble.ts (places a diagram), validate.ts (checks it, lists its connections)
   lib/                  search, compatibility, light / dark theme, hydrated.ts
@@ -285,12 +355,15 @@ src/
   App.tsx               the route table (shared by the browser and the prerender step)
   main.tsx              start-up: hydrates the prerendered HTML, or renders from scratch
   boot.ts               the inline script in <head>: theme, chosen language
-  site.ts               the contact address shown in the footer
-tests/unit/             integrity.test.ts (structure), i18n.test.ts (text), render.test.tsx (rendered HTML)
+  site.ts               name of the site, repository, publisher, contact address, sharing image
+tests/unit/             integrity.test.ts (structure), i18n.test.ts (text), render.test.tsx (rendered HTML),
+                        seo.test.ts (titles, <head>, structured data), llms.test.ts (the Markdown files)
 tests/browser/          site.ts (serves dist/ like Cloudflare Pages), pages.test.ts (the built site in Chrome)
 scripts/
   prerender.tsx         one HTML file per page and language, the sitemap (run by bun run build)
+  llms.ts               llms.txt, llms-full.txt, the Markdown version of every page (run by bun run build)
   pages-files.ts        dist/_headers and dist/_redirects for Cloudflare Pages (run by bun run build)
+  brand.ts              bun run brand: the sharing images and the icons in public/
   pages-dev.ts          bun run pages: dist/ under the local Pages runtime
   i18n-parity.ts        compares a translated file with its reference while translating
   shot.sh               a screenshot of one page with headless Chrome
@@ -299,7 +372,8 @@ scripts/
 ```
 
 The contact address is written in three places: [src/site.ts](../src/site.ts) (the footer of every page), the
-[README](../README.md) and [.github/ISSUE_TEMPLATE/config.yml](../.github/ISSUE_TEMPLATE/config.yml).
+[README](../README.md) and [.github/ISSUE_TEMPLATE/config.yml](../.github/ISSUE_TEMPLATE/config.yml). The address
+of the repository is in `src/site.ts` too (the footer, `llms.txt`, the structured data), and in `package.json`.
 
 ## Limits
 

@@ -7,6 +7,7 @@ to [Cloudflare Pages](https://pages.cloudflare.com) from CI.
 - [What the build produces](#what-the-build-produces)
 - [Cloudflare Pages](#cloudflare-pages)
 - [Continuous integration and deployment](#continuous-integration-and-deployment)
+- [After the first deployment](#after-the-first-deployment)
 - [Deploying a fork](#deploying-a-fork)
 - [Other static hosts](#other-static-hosts)
 - [Serving the build locally](#serving-the-build-locally)
@@ -22,7 +23,7 @@ The file is committed and holds no secret. `.env.local` overrides it on your mac
 | `PREVIEW_PORT` | the port of `bun run preview`                                                                     |
 | `PAGES_PORT`   | the port of `bun run pages`                                                                       |
 | `BASE_PATH`    | the base path of the deployment, `/` by default                                                   |
-| `SITE_URL`     | the absolute address of the site, for `canonical`, `hreflang`, `og:url`, the sitemap and `robots.txt` |
+| `SITE_URL`     | the absolute address of the site, for `canonical`, `hreflang`, Open Graph, structured data, the sitemap, `robots.txt` and the links of `llms.txt` |
 
 The ports are random numbers between 20000 and 59999, away from the usual defaults, so that they do not collide
 with other projects on the same machine. If a port is taken, Vite stops with an error (`strictPort`) instead of
@@ -36,11 +37,14 @@ dist/
   index.html, apparatus/beaker/index.html, setups/titration/index.html, …    English
   vi/index.html, vi/apparatus/beaker/index.html, …                           Vietnamese
   404.html
+  apparatus/beaker/index.html.md, vi/apparatus/beaker/index.html.md, …       each page as Markdown
+  llms.txt, llms-full.txt, vi/llms.txt, vi/llms-full.txt                     the atlas as Markdown, for language models
   assets/                 hashed JS, CSS and fonts
   _headers                security headers, Content-Security-Policy, caching    (read by Cloudflare Pages)
   _redirects              /en/… → the address without a prefix                  (read by Cloudflare Pages)
   sitemap.xml, robots.txt                                                       (when SITE_URL is set)
-  favicon.svg
+  favicon.svg, favicon.ico, apple-touch-icon.png, icon-*.png, site.webmanifest  icons                (from public/)
+  og.png, og-vi.png       the sharing image of each language                    (from public/)
 ```
 
 - **One HTML file per page and per language**, written by [scripts/prerender.tsx](../scripts/prerender.tsx) at
@@ -53,10 +57,15 @@ dist/
   GitHub Pages…) use this file by themselves.
 - **`BASE_PATH`**: to serve the site from a subfolder, such as `https://example.org/apparatus/`, set
   `BASE_PATH=/apparatus/` and build again. Every link, asset and prerendered page follows it.
-- **`SITE_URL`**: when it is set, every page gets `canonical`, `hreflang` (en, vi, x-default) and `og:url`, and
-  the build writes `sitemap.xml`, with the links between the language editions, and `robots.txt` (only when
-  `BASE_PATH=/`, since a `robots.txt` has an effect only at the root of a domain). When it is empty, all of
-  these are left out, because they need an absolute address.
+- **`SITE_URL`**: when it is set, every page gets `canonical`, `hreflang` (en, vi, x-default), `og:url`,
+  `og:image` and its structured data, and the build writes `sitemap.xml`, with the links between the language
+  editions, and `robots.txt` (only when `BASE_PATH=/`, since a `robots.txt` has an effect only at the root of a
+  domain). When it is empty, all of these are left out, because they need an absolute address, and the links in
+  the Markdown files start at the base path.
+- **The Markdown files**, written by [scripts/llms.ts](../scripts/llms.ts) after the pages, follow
+  <https://llmstxt.org>: `llms.txt` is an index, `llms-full.txt` the whole atlas, and `index.html.md` next to each
+  `index.html` is that page as Markdown. [ARCHITECTURE.md](ARCHITECTURE.md#for-search-engines-and-language-models)
+  says what is in them.
 - The pages under `/dev/` are not prerendered and are not in the sitemap. On a static host they go through
   `404.html`, and the browser renders them.
 
@@ -75,6 +84,12 @@ address gets `404.html` with status 404.
   `Permissions-Policy`.
 - A one-year cache for `/assets/*`, whose file names carry a content hash.
 - `noindex` for the `*.pages.dev` addresses, which are copies of the main domain.
+- For the Markdown version of a page, a `Link` header that names the page as its canonical address
+  (`Link: <https://…/apparatus/beaker/>; rel="canonical"`), so that a search engine lists the page and not its
+  text file. `_headers` has no pattern for "any depth", so there is one rule per depth, with a placeholder per
+  folder. These rules need `SITE_URL`.
+- `noindex` for `llms.txt` and `llms-full.txt`: programs ask for them by name, and they are not pages to land on
+  from a search.
 
 The one inline script of the site ([src/boot.ts](../src/boot.ts), which sets the theme before the first paint) is
 allowed by its sha256. The hash is computed from the pages just rendered, at every build, so changing that script
@@ -109,6 +124,21 @@ The first deployment creates the Pages project: `apparatus-p10node`, or the name
 
 Without the secrets the deploy job ends with a warning instead of failing, so a fork can run CI without a
 Cloudflare account. Pull requests are never deployed.
+
+## After the first deployment
+
+These are done once, by hand, with the accounts of whoever owns the domain. The build cannot do them.
+
+- **Tell the search engines.** Add the domain to [Google Search Console](https://search.google.com/search-console)
+  and to [Bing Webmaster Tools](https://www.bing.com/webmasters), and submit `https://<domain>/sitemap.xml` in
+  each. Bing's index also feeds several AI assistants.
+- **Check that Cloudflare lets crawlers in.** Two settings of the zone can undo `robots.txt` and `llms.txt`
+  without a word in this repository: *AI Crawl Control* (or "Block AI bots"), which answers AI crawlers with a
+  403, and the *managed robots.txt*, which puts `Disallow` rules for them in front of the one the build wrote.
+  Read `https://<domain>/robots.txt` as it is served: it should be the file in `dist/`, unchanged.
+- **Look at a shared link.** Paste an address of the site into a chat or a social network and see that the card
+  shows the title, the description and the sharing image. [Google's Rich Results Test](https://search.google.com/test/rich-results)
+  reads the structured data of one page.
 
 ## Deploying a fork
 

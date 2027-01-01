@@ -38,6 +38,10 @@ draws a whole setup from a list of "this port goes into that port".
   equipment, rules by type of hazard, and what to do when something goes wrong.
 - **Search in either language.** "condenser" finds the item while you read Vietnamese, and "sinh han" finds it
   while you read English. Accents are optional.
+- **Hand it to a language model.** [llms.txt](https://apparatus.p10node.org/llms.txt) lists every page with one
+  line about it, [llms-full.txt](https://apparatus.p10node.org/llms-full.txt) is the whole atlas in one Markdown
+  file, and every page has a Markdown version at its address followed by `index.html.md`. The same in Vietnamese
+  under `/vi/`.
 
 ![The page of the Liebig condenser: its drawing with numbered ports, typical specifications, uses, steps and cautions](docs/apparatus.png)
 
@@ -98,13 +102,14 @@ holds no secret; `.env.local` overrides it on your machine.
 | Script                 | What it does                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------ |
 | `bun run dev`          | Vite dev server                                                                      |
-| `bun run build`        | `tsc`, `vite build`, one HTML file per page and language, `_headers` and `_redirects` |
+| `bun run build`        | `tsc`, `vite build`, one HTML file per page and language, the Markdown files for language models, `_headers` and `_redirects` |
 | `bun run preview`      | serves the built app with Vite (no headers, no redirects)                            |
 | `bun run pages`        | serves `dist/` with Cloudflare's local Pages runtime                                 |
 | `bun run check`        | `typecheck` and `test` in a row (CI runs it)                                         |
 | `bun run typecheck`    | `tsc --noEmit`                                                                       |
 | `bun run test`         | unit tests on the real data: structure, the text of every language, rendered HTML    |
 | `bun run test:browser` | opens the built site in Chrome (after `bun run build`); `CHROME_PATH` = another browser |
+| `bun run brand`        | takes the sharing images and the icons in `public/` again (after `bun run build`)    |
 
 ## How it is put together
 
@@ -124,7 +129,7 @@ position of every part in a diagram, the table of connections and the list of ap
 
 | Document                                               | What is in it                                                                                    |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | the data model, ports and mating rules, the assembly engine, prerendering, addresses, the source |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | the data model, ports and mating rules, the assembly engine, prerendering, what search engines and language models read, addresses, the source |
 | [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md)         | adding or changing an item, its drawing, a setup                                                 |
 | [docs/TRANSLATION_GUIDE.md](docs/TRANSLATION_GUIDE.md) | how the two languages work, and how to add a third                                               |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)               | what the build produces, Cloudflare Pages, headers, CI and its secrets, other hosts              |

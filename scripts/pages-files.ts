@@ -2,7 +2,8 @@
  * Writes the two files Cloudflare Pages reads at the root of the deployed folder. Runs after the prerender step
  * (the apparatus:after-build plugin in vite.config.ts runs this file, with the same configuration as scripts/prerender.tsx).
  *
- *   dist/_headers    security headers, Content-Security-Policy and caching for every static response
+ *   dist/_headers    security headers, Content-Security-Policy and caching for every static response; what search engines
+ *                    are told about the Markdown files written for language models (scripts/llms.ts)
  *   dist/_redirects  /en/… (a redundant spelling of the default language) → the unprefixed path, with a real 301
  *
  * Every page has exactly one inline <script>: src/boot.ts, which sets the light / dark theme before the first paint. The CSP
@@ -15,11 +16,13 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Glob } from 'bun';
-import { DEFAULT_LOCALE } from '../src/i18n/locales.ts';
+import { DEFAULT_LOCALE, LOCALES, localeFile } from '../src/i18n/locales.ts';
+import { MARKDOWN_FILE } from '../src/seo/head.ts';
 
 const OUT = process.env.PRERENDER_OUT ?? 'dist';
 /** The base path of the deployment without its trailing /: '' when BASE_PATH=/, '/apparatus' when BASE_PATH=/apparatus/. */
 const ROOT = (process.env.PRERENDER_BASE ?? '/').replace(/\/+$/, '');
+const SITE = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
 if (!existsSync(join(OUT, '404.html'))) throw new Error(`pages-files: ${join(OUT, '404.html')} is missing; the prerender step has not run. Run: bun run build`);
 
 // ── _headers ───────────────────────────────────────────────────────────
@@ -63,6 +66,27 @@ const csp = [
 const permissions =
   'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()';
 
+// ── The Markdown files ─────────────────────────────────────────────────
+
+/**
+ * The Markdown version of a page holds the same text as the page. It names the page as its canonical address, in a Link
+ * header (a Markdown file has no <head> to say it in), so that a search engine lists the page and not its text file.
+ * _headers has no pattern for "any depth": one rule per depth at which such a file exists, with a placeholder per folder.
+ */
+const depths = new Set<number>();
+for (const file of new Glob(`**/${MARKDOWN_FILE}`).scanSync({ cwd: OUT })) depths.add(file.split('/').length - 1);
+const markdownRules = SITE
+  ? [...depths]
+      .sort((a, b) => a - b)
+      .map((depth) => {
+        const folders = Array.from({ length: depth }, (_, i) => `:${String.fromCharCode(97 + i)}/`).join('');
+        return `${ROOT}/${folders}${MARKDOWN_FILE}\n  Link: <${SITE}${ROOT}/${folders}>; rel="canonical"`;
+      })
+  : [];
+
+/** llms.txt and llms-full.txt are read by programs that ask for them by name; they are not pages to land on from a search. */
+const llmsRules = LOCALES.flatMap((l) => ['/llms.txt', '/llms-full.txt'].map((f) => `${ROOT}${localeFile(l, f)}\n  X-Robots-Tag: noindex`));
+
 // Pages joins the values of one header set by two matching rules with a comma, so Cache-Control is set only for
 // /assets/*. HTML keeps the default of Pages (max-age=0, must-revalidate): pages name hashed files, so
 // they have to be revalidated on every visit.
@@ -86,6 +110,9 @@ https://:project.pages.dev/*
 
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
+
+# The atlas as Markdown, for language models (scripts/llms.ts). The text file of a page points to the page.
+${[...markdownRules, ...llmsRules].join('\n\n')}
 `;
 
 // The limit of Pages: a line in _headers is at most 2000 characters long.
@@ -107,4 +134,6 @@ const redirects = [
 ].join('\n');
 writeFileSync(join(OUT, '_redirects'), redirects);
 
-console.log(`pages-files: _headers (${hashes.size} inline script hashes in the CSP), _redirects (${redirects.split('\n').length - 2} rules).`);
+console.log(
+  `pages-files: _headers (${hashes.size} inline script hashes in the CSP, ${markdownRules.length + llmsRules.length} rules for the Markdown files), _redirects (${redirects.split('\n').length - 2} rules).`,
+);

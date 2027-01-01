@@ -18,6 +18,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "pages": "bun scripts/pages-dev.ts",
+    "brand": "bun scripts/brand.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests/unit",
     "test:browser": "bun test tests/browser --timeout 60000 --max-concurrency 4",
